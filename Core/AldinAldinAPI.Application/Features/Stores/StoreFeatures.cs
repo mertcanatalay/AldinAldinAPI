@@ -25,12 +25,12 @@ public class GetStoreByIdHandler(IStoreReadRepository read, IProductReadReposito
 }
 
 // ---- GET /seller/store
-public record GetMyStoreQuery : IRequest<StoreDto>;
+public record GetMyStoreQuery : IRequest<SellerStoreDto>;
 
 public class GetMyStoreHandler(IStoreReadRepository read, IProductReadRepository productRead, ICurrentUserService current)
-    : IRequestHandler<GetMyStoreQuery, StoreDto>
+    : IRequestHandler<GetMyStoreQuery, SellerStoreDto>
 {
-    public async Task<StoreDto> Handle(GetMyStoreQuery r, CancellationToken ct)
+    public async Task<SellerStoreDto> Handle(GetMyStoreQuery r, CancellationToken ct)
     {
         var store = await read.GetByOwnerAsync(current.RequiredUserId, ct: ct);
         var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
@@ -39,24 +39,40 @@ public class GetMyStoreHandler(IStoreReadRepository read, IProductReadRepository
 }
 
 // ---- PUT /seller/store
-public record UpdateMyStoreCommand(string Name, string? Description, string City, string? ResponseTime, string? Iban)
-    : IRequest<StoreDto>;
+public record UpdateMyStoreCommand(
+    string Name, string? Description, string? StoreType, string? Website, string City, string? ResponseTime,
+    string? CompanyType, string? CompanyTitle, string? TaxOffice, string? TaxNumber, string? MersisNo,
+    string? CompanyAddress, string? CompanyDistrict, string? CompanyPostalCode, string? Iban, string? AccountHolder)
+    : IRequest<SellerStoreDto>;
 
 public class UpdateMyStoreHandler(
     IStoreReadRepository read, IStoreWriteRepository write, IProductReadRepository productRead, ICurrentUserService current)
-    : IRequestHandler<UpdateMyStoreCommand, StoreDto>
+    : IRequestHandler<UpdateMyStoreCommand, SellerStoreDto>
 {
-    public async Task<StoreDto> Handle(UpdateMyStoreCommand r, CancellationToken ct)
+    public async Task<SellerStoreDto> Handle(UpdateMyStoreCommand r, CancellationToken ct)
     {
         var store = await read.GetByOwnerAsync(current.RequiredUserId, tracking: true, ct: ct);
         store.Name = r.Name.Trim();
-        store.Description = r.Description;
+        store.Description = Clean(r.Description);
+        store.StoreType = Clean(r.StoreType);
+        store.Website = Clean(r.Website);
         store.City = r.City.Trim();
-        store.ResponseTime = r.ResponseTime;
+        store.ResponseTime = Clean(r.ResponseTime);
+        store.CompanyType = Clean(r.CompanyType);
+        store.CompanyTitle = Clean(r.CompanyTitle);
+        store.TaxOffice = Clean(r.TaxOffice);
+        store.TaxNumber = Clean(r.TaxNumber);
+        store.MersisNo = Clean(r.MersisNo);
+        store.CompanyAddress = Clean(r.CompanyAddress);
+        store.CompanyDistrict = Clean(r.CompanyDistrict);
+        store.CompanyPostalCode = Clean(r.CompanyPostalCode);
         store.Iban = string.IsNullOrWhiteSpace(r.Iban) ? null : r.Iban.Replace(" ", "").ToUpperInvariant();
+        store.AccountHolder = Clean(r.AccountHolder);
         await write.SaveAsync(ct);
 
         var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
         return store.ToOwnerDto(count);
     }
+
+    private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 }

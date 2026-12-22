@@ -12,6 +12,8 @@ public class AldinAldinDbContext : IdentityDbContext<User, AppRole, Guid>
     public AldinAldinDbContext(DbContextOptions<AldinAldinDbContext> options) : base(options) { }
 
     public DbSet<Store> Stores => Set<Store>();
+    public DbSet<City> Cities => Set<City>();
+    public DbSet<District> Districts => Set<District>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Product> Products => Set<Product>();

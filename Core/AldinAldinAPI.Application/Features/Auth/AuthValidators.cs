@@ -1,4 +1,5 @@
 using AldinAldinAPI.Application.Common;
+using AldinAldinAPI.Application.Repositories;
 using FluentValidation;
 
 using AldinAldinAPI.Application.Features.Auth.Commands;
@@ -16,7 +17,7 @@ public class LoginValidator : AbstractValidator<LoginCommand>
 
 public class RegisterValidator : AbstractValidator<RegisterCommand>
 {
-    public RegisterValidator()
+    public RegisterValidator(ICityReadRepository cities, IDistrictReadRepository districts)
     {
         RuleFor(x => x.FirstName).NotEmpty().WithMessage("Ad zorunludur.").MaximumLength(50);
         RuleFor(x => x.LastName).NotEmpty().WithMessage("Soyad zorunludur.").MaximumLength(50);
@@ -32,10 +33,23 @@ public class RegisterValidator : AbstractValidator<RegisterCommand>
         When(x => string.Equals(x.Role, "seller", StringComparison.OrdinalIgnoreCase), () =>
         {
             RuleFor(x => x.StoreName).NotEmpty().WithMessage("Mağaza adı zorunludur.").MaximumLength(100);
-            RuleFor(x => x.City).NotEmpty().WithMessage("İl zorunludur.").MaximumLength(50);
+            RuleFor(x => x.City).NotEmpty().WithMessage("İl zorunludur.").ExistingCity(cities);
+            RuleFor(x => x.District).ExistingDistrict(x => x.City, districts);
             RuleFor(x => x.StoreDescription).MaximumLength(1000);
+            RuleFor(x => x.StoreType).MaximumLength(50);
+            RuleFor(x => x.Website).MaximumLength(200);
+            RuleFor(x => x.CompanyType).Must(t => t is null or "Şahıs" or "Limited" or "Anonim").WithMessage("Geçersiz şirket türü.");
+            RuleFor(x => x.CompanyTitle).MaximumLength(200);
+            RuleFor(x => x.TaxOffice).MaximumLength(100);
             RuleFor(x => x.TaxNo).Matches(@"^\d{10,11}$").WithMessage("Vergi / TC kimlik no 10 veya 11 haneli olmalıdır.")
                 .When(x => !string.IsNullOrWhiteSpace(x.TaxNo));
+            RuleFor(x => x.Mersis).Matches(@"^\d{16}$").WithMessage("MERSİS no 16 haneli olmalıdır.")
+                .When(x => !string.IsNullOrWhiteSpace(x.Mersis));
+            RuleFor(x => x.CompanyAddress).MaximumLength(500);
+            RuleFor(x => x.PostalCode).Matches(@"^\d{5}$").WithMessage("Posta kodu 5 haneli olmalıdır.")
+                .When(x => !string.IsNullOrWhiteSpace(x.PostalCode));
+            RuleFor(x => x.Iban).TurkishIban();
+            RuleFor(x => x.AccountHolder).MaximumLength(200);
         });
     }
 }

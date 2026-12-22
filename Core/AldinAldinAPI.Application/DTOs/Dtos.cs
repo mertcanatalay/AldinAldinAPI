@@ -37,8 +37,17 @@ public record AddressDto(
 
 public record StoreDto(
     Guid Id, string Name, string? Description, string City, decimal Rating, int ReviewCount, int ProductCount,
-    DateTime JoinedAt, string? ResponseTime,
-    string? Iban = null);   // sadece mağaza sahibine (GET/PUT /seller/store) döner
+    DateTime JoinedAt, string? ResponseTime);
+
+// Sadece mağaza sahibine (GET/PUT /seller/store): vitrin + şirket + ödeme bilgileri
+public record SellerStoreDto(
+    Guid Id, string Name, string? Description, string? StoreType, string? Website, string City, string? ResponseTime,
+    decimal Rating, int ReviewCount, int ProductCount, DateTime JoinedAt,
+    string? CompanyType, string? CompanyTitle, string? TaxOffice, string? TaxNumber, string? MersisNo,
+    string? CompanyAddress, string? CompanyDistrict, string? CompanyPostalCode, string? Iban, string? AccountHolder);
+
+public record CityDto(Guid Id, int PlateCode, string Name);
+public record DistrictDto(Guid Id, string Name);
 
 public record ReturnRequestDto(
     Guid Id, string OrderNo, Guid ProductId, string ProductName, string Image, string CustomerName,

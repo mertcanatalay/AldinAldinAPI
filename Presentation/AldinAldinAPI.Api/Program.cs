@@ -1,5 +1,6 @@
 using System.Text;
 using AldinAldinAPI.Api.Middlewares;
+using AldinAldinAPI.Api.OpenApi;
 using AldinAldinAPI.Api.Services;
 using AldinAldinAPI.Application;
 using AldinAldinAPI.Application.Abstractions.Services;
@@ -12,7 +13,11 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecurityTransformer>();
+    options.AddOperationTransformer<BearerSecurityTransformer>();
+});
 
 builder.Services.AddApplicationServices(builder.Configuration["MediatR:LicenseKey"]);
 builder.Services.AddPersistenceServices(builder.Configuration);
@@ -68,7 +73,13 @@ app.UseMiddleware<ExceptionMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "AldinAldin API v1");
+        options.DocumentTitle = "AldinAldin API";
+        options.EnablePersistAuthorization();   // sayfa yenilense de token kalsın
+        options.DisplayRequestDuration();
+    });
 }
 
 app.UseHttpsRedirection();

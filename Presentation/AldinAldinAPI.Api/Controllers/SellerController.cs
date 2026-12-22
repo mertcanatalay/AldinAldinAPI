@@ -22,10 +22,10 @@ public class SellerController(IMediator mediator) : ControllerBase
     public Task<DashboardDto> Dashboard() => mediator.Send(new GetDashboardQuery());
 
     [HttpGet("store")]
-    public Task<StoreDto> GetStore() => mediator.Send(new GetMyStoreQuery());
+    public Task<SellerStoreDto> GetStore() => mediator.Send(new GetMyStoreQuery());
 
     [HttpPut("store")]
-    public Task<StoreDto> UpdateStore(UpdateMyStoreCommand command) => mediator.Send(command);
+    public Task<SellerStoreDto> UpdateStore(UpdateMyStoreCommand command) => mediator.Send(command);
 
     [HttpGet("products")]
     public Task<List<ProductDto>> Products() => mediator.Send(new GetSellerProductsQuery());

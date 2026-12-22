@@ -14,8 +14,11 @@ namespace AldinAldinAPI.Application.Features.Auth.Commands;
 public record RegisterCommand(
     string FirstName, string LastName, string Email, string Phone, string Password, string? Password2,
     string Role = "buyer",
-    // satıcı alanları
-    string? StoreName = null, string? StoreDescription = null, string? City = null, string? TaxNo = null)
+    // satıcı alanları (UI kayıt formundaki name'ler)
+    string? StoreName = null, string? StoreDescription = null, string? StoreType = null, string? Website = null,
+    string? CompanyType = null, string? CompanyTitle = null, string? TaxOffice = null, string? TaxNo = null,
+    string? Mersis = null, string? CompanyAddress = null, string? City = null, string? District = null,
+    string? PostalCode = null, string? Iban = null, string? AccountHolder = null)
     : IRequest<AuthResponse>;
 
 public class RegisterHandler(
@@ -47,11 +50,19 @@ public class RegisterHandler(
             await storeWrite.AddAsync(new Store
             {
                 OwnerId = user.Id, Name = r.StoreName!.Trim(), Slug = Slug.Unique(r.StoreName),
-                Description = r.StoreDescription, City = r.City!.Trim(), TaxNumber = r.TaxNo
+                Description = Clean(r.StoreDescription), StoreType = Clean(r.StoreType), Website = Clean(r.Website),
+                City = r.City!.Trim(),
+                CompanyType = Clean(r.CompanyType), CompanyTitle = Clean(r.CompanyTitle), TaxOffice = Clean(r.TaxOffice),
+                TaxNumber = Clean(r.TaxNo), MersisNo = Clean(r.Mersis), CompanyAddress = Clean(r.CompanyAddress),
+                CompanyDistrict = Clean(r.District), CompanyPostalCode = Clean(r.PostalCode),
+                Iban = string.IsNullOrWhiteSpace(r.Iban) ? null : r.Iban.Replace(" ", "").ToUpperInvariant(),
+                AccountHolder = Clean(r.AccountHolder)
             }, ct);
         }
         await storeWrite.SaveAsync(ct);
 
         return await AuthHelper.IssueTokenAsync(userManager, tokenHandler, user);
     }
+
+    private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 }

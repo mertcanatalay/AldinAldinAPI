@@ -58,8 +58,12 @@ public static class Mappings
     public static StoreDto ToDto(this Store s, int productCount) => new(
         s.Id, s.Name, s.Description, s.City, s.Rating, s.ReviewCount, productCount, s.CreatedAt, s.ResponseTime);
 
-    // Mağaza sahibine özel: IBAN dahil
-    public static StoreDto ToOwnerDto(this Store s, int productCount) => s.ToDto(productCount) with { Iban = s.Iban };
+    // Mağaza sahibine özel: şirket ve IBAN bilgileri dahil
+    public static SellerStoreDto ToOwnerDto(this Store s, int productCount) => new(
+        s.Id, s.Name, s.Description, s.StoreType, s.Website, s.City, s.ResponseTime,
+        s.Rating, s.ReviewCount, productCount, s.CreatedAt,
+        s.CompanyType, s.CompanyTitle, s.TaxOffice, s.TaxNumber, s.MersisNo,
+        s.CompanyAddress, s.CompanyDistrict, s.CompanyPostalCode, s.Iban, s.AccountHolder);
 
     // Include: OrderItem.Order, User
     public static ReturnRequestDto ToDto(this ReturnRequest r) => new(

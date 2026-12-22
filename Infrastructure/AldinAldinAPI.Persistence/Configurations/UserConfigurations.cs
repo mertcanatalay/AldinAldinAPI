@@ -52,6 +52,18 @@ public class StoreConfiguration : IEntityTypeConfiguration<Store>
         b.Property(x => x.Slug).HasMaxLength(120).IsRequired();
         b.HasIndex(x => x.Slug).IsUnique();
         b.Property(x => x.Rating).HasPrecision(2, 1);
+        b.Property(x => x.StoreType).HasMaxLength(50);
+        b.Property(x => x.Website).HasMaxLength(200);
+        b.Property(x => x.CompanyType).HasMaxLength(20);
+        b.Property(x => x.CompanyTitle).HasMaxLength(200);
+        b.Property(x => x.TaxOffice).HasMaxLength(100);
+        b.Property(x => x.TaxNumber).HasMaxLength(11);
+        b.Property(x => x.MersisNo).HasMaxLength(16);
+        b.Property(x => x.CompanyAddress).HasMaxLength(500);
+        b.Property(x => x.CompanyDistrict).HasMaxLength(50);
+        b.Property(x => x.CompanyPostalCode).HasMaxLength(5);
+        b.Property(x => x.Iban).HasMaxLength(34);
+        b.Property(x => x.AccountHolder).HasMaxLength(200);
     }
 }
 
