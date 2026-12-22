@@ -16,6 +16,8 @@ public static class ServiceRegistration
             cfg.LicenseKey = mediatRLicenseKey;    // MediatR 13+ lisans anahtarı (yoksa sadece uyarı loglanır)
         });
 
+        services.AddScoped<Features.Cart.CartService>();
+
         services.AddValidatorsFromAssembly(typeof(ServiceRegistration).Assembly);
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("tr");   // hazır mesajlar Türkçe
 

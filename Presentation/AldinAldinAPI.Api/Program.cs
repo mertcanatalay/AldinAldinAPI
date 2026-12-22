@@ -1,3 +1,4 @@
+using AldinAldinAPI.Redis;
 using System.Text;
 using AldinAldinAPI.Api.Middlewares;
 using AldinAldinAPI.Api.OpenApi;
@@ -34,6 +35,7 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddApplicationServices(builder.Configuration["MediatR:LicenseKey"]);
 builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddRedisServices(builder.Configuration);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();

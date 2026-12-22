@@ -1,3 +1,4 @@
+using AldinAldinAPI.Application.Abstractions.Cart;
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Exceptions;
@@ -7,6 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace AldinAldinAPI.Application.Features.Orders;
 
@@ -17,12 +19,10 @@ public record CreateOrderResult(string OrderNo);
 
 public class CreateOrderHandler(
     IOrderReadRepository orderRead, IOrderWriteRepository orderWrite, IAddressReadRepository addressRead,
-    IProductReadRepository productRead, INotificationWriteRepository notificationWrite, ICurrentUserService current)
+    IProductReadRepository productRead, INotificationWriteRepository notificationWrite, ICurrentUserService current,
+    ICartStore cartStore, ILogger<CreateOrderHandler> logger)
     : IRequestHandler<CreateOrderCommand, CreateOrderResult>
 {
-    private const decimal FreeShippingLimit = 500m;
-    private const decimal StandardFee = 49.90m;
-    private const decimal SameDayFee = 99.90m;
 
     public async Task<CreateOrderResult> Handle(CreateOrderCommand r, CancellationToken ct)
     {
@@ -65,7 +65,7 @@ public class CreateOrderHandler(
         var sameDay = string.Equals(r.Shipping, "sameDay", StringComparison.OrdinalIgnoreCase);
         var allFree = order.Items.All(i => products[i.ProductId].FreeShipping);
         order.SubTotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
-        order.ShippingFee = sameDay ? SameDayFee : (allFree || order.SubTotal >= FreeShippingLimit ? 0 : StandardFee);
+        order.ShippingFee = sameDay ? ShippingRules.SameDayFee : ShippingRules.StandardFeeFor(order.SubTotal, allFree);
         order.Total = order.SubTotal + order.ShippingFee - order.Discount;
         order.EstimatedDelivery = DateTime.UtcNow.Date.AddDays(sameDay ? 0 : 3);
 
@@ -76,6 +76,11 @@ public class CreateOrderHandler(
         await orderWrite.AddAsync(order, ct);
         await NotifySellersAsync(order, products.Values, ct);
         await orderWrite.SaveAsync(ct);
+
+        // sipariş kesinleşti: sunucu sepetini boşalt (Redis'e ulaşılamazsa sipariş yine geçerli)
+        try { await cartStore.ClearAsync(userId, ct); }
+        catch (Exception ex) { logger.LogWarning(ex, "Sipariş {OrderNo} sonrası sepet temizlenemedi", order.OrderNo); }
+
         return new CreateOrderResult(order.OrderNo);
     }
 

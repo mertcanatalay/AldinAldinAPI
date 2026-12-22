@@ -6,6 +6,7 @@
   <Folder Name="/Infrastructure/">
     <Project Path="Infrastructure/AldinAldinAPI.Persistence/AldinAldinAPI.Persistence.csproj" />
     <Project Path="Infrastructure/AldinAldinAPI.Infrastructure/AldinAldinAPI.Infrastructure.csproj" />
+    <Project Path="Infrastructure/AldinAldinAPI.Redis/AldinAldinAPI.Redis.csproj" />
   </Folder>
   <Folder Name="/Presentation/">
     <Project Path="Presentation/AldinAldinAPI.Api/AldinAldinAPI.Api.csproj" />

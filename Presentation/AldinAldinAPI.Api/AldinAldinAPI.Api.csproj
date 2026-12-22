@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\Infrastructure\AldinAldinAPI.Persistence\AldinAldinAPI.Persistence.csproj" />
     <ProjectReference Include="..\..\Core\AldinAldinAPI.Application\AldinAldinAPI.Application.csproj" />
     <ProjectReference Include="..\..\Infrastructure\AldinAldinAPI.Infrastructure\AldinAldinAPI.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\AldinAldinAPI.Redis\AldinAldinAPI.Redis.csproj" />
   </ItemGroup>
 
 </Project>
