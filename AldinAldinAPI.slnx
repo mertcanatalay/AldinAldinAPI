@@ -4,7 +4,7 @@
     <Project Path="Core/AldinAldinAPI.Domain/AldinAldinAPI.Domain.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
-    <Project Path="Infrastructure/AdinAldinAPI.Persistence/AdinAldinAPI.Persistence.csproj" />
+    <Project Path="Infrastructure/AldinAldinAPI.Persistence/AldinAldinAPI.Persistence.csproj" />
     <Project Path="Infrastructure/AldinAldinAPI.Infrastructure/AldinAldinAPI.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Presentation/">
