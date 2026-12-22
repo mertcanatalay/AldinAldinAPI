@@ -20,13 +20,14 @@ public class GetProductsHandler(IProductReadRepository read) : IRequestHandler<G
     {
         var q = read.GetWhere(p => p.Status == ProductStatus.Published, false);
 
-        if (!string.IsNullOrWhiteSpace(r.Category)) q = q.Where(p => p.Category.Name == r.Category);
+        if (!string.IsNullOrWhiteSpace(r.Category)) q = q.Where(p => p.Category.Name == r.Category || (p.Category.Parent != null && p.Category.Parent.Name == r.Category));
         if (r.StoreId is not null) q = q.Where(p => p.StoreId == r.StoreId);
         if (!string.IsNullOrWhiteSpace(r.Search))
         {
             var s = r.Search.Trim().ToLower();
             q = q.Where(p => p.Name.ToLower().Contains(s) || p.Brand.Name.ToLower().Contains(s)
-                             || p.Category.Name.ToLower().Contains(s));
+                             || p.Category.Name.ToLower().Contains(s)
+                             || (p.Category.Parent != null && p.Category.Parent.Name.ToLower().Contains(s)));
         }
 
         var list = await q.WithDetails().OrderByDescending(p => p.CreatedAt).ToListAsync(ct);

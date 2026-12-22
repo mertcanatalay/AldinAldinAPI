@@ -17,7 +17,7 @@ public class LoginValidator : AbstractValidator<LoginCommand>
 
 public class RegisterValidator : AbstractValidator<RegisterCommand>
 {
-    public RegisterValidator(ICityReadRepository cities, IDistrictReadRepository districts)
+    public RegisterValidator(ICityReadRepository cities, IDistrictReadRepository districts, ICategoryReadRepository categories)
     {
         RuleFor(x => x.FirstName).NotEmpty().WithMessage("Ad zorunludur.").MaximumLength(50);
         RuleFor(x => x.LastName).NotEmpty().WithMessage("Soyad zorunludur.").MaximumLength(50);
@@ -36,7 +36,7 @@ public class RegisterValidator : AbstractValidator<RegisterCommand>
             RuleFor(x => x.City).NotEmpty().WithMessage("İl zorunludur.").ExistingCity(cities);
             RuleFor(x => x.District).ExistingDistrict(x => x.City, districts);
             RuleFor(x => x.StoreDescription).MaximumLength(1000);
-            RuleFor(x => x.StoreType).MaximumLength(50);
+            RuleFor(x => x.StoreType).NotEmpty().WithMessage("Mağaza türü zorunludur.").ValidStoreType(categories);
             RuleFor(x => x.Website).MaximumLength(200);
             RuleFor(x => x.CompanyType).Must(t => t is null or "Şahıs" or "Limited" or "Anonim").WithMessage("Geçersiz şirket türü.");
             RuleFor(x => x.CompanyTitle).MaximumLength(200);

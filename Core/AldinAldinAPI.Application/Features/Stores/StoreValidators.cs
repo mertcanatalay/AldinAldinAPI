@@ -6,12 +6,12 @@ namespace AldinAldinAPI.Application.Features.Stores;
 
 public class UpdateMyStoreValidator : AbstractValidator<UpdateMyStoreCommand>
 {
-    public UpdateMyStoreValidator(ICityReadRepository cities, IDistrictReadRepository districts)
+    public UpdateMyStoreValidator(ICityReadRepository cities, IDistrictReadRepository districts, ICategoryReadRepository categories)
     {
         RuleFor(x => x.Name).NotEmpty().WithMessage("Mağaza adı zorunludur.").MaximumLength(100);
         RuleFor(x => x.City).NotEmpty().WithMessage("İl zorunludur.").ExistingCity(cities);
         RuleFor(x => x.Description).MaximumLength(1000);
-        RuleFor(x => x.StoreType).MaximumLength(50);
+        RuleFor(x => x.StoreType).NotEmpty().WithMessage("Mağaza türü zorunludur.").ValidStoreType(categories);
         RuleFor(x => x.Website).MaximumLength(200);
         RuleFor(x => x.ResponseTime).MaximumLength(50);
 

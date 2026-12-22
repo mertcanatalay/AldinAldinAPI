@@ -18,13 +18,15 @@ public static class Mappings
     public static string MainImage(this Product p) =>
         p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).FirstOrDefault()?.Url ?? DefaultImage;
 
-    // Include: Brand, Category, Store, Images, Colors, Specifications (bkz. QueryExtensions.WithDetails)
+    // Include: Brand, Category(+Parent), Store, Images, Colors, Specifications (bkz. QueryExtensions.WithDetails)
+    // Category = ana kategori, SubCategory = alt kategori (eski ürünlerde null olabilir)
     public static ProductDto ToDto(this Product p) => new(
-        p.Id, p.Name, p.Brand.Name, p.Sku, p.Category.Name, p.Price, p.OldPrice, p.Rating, p.ReviewCount,
+        p.Id, p.Name, p.Brand.Name, p.Sku, p.Category.Parent?.Name ?? p.Category.Name, p.Price, p.OldPrice, p.Rating, p.ReviewCount,
         p.MainImage(), p.Stock, p.StatusText(), p.FreeShipping, p.ShipsToday, p.Description,
         p.StoreId, p.Store.Name,
         p.Colors.Select(c => new ColorDto(c.Name, c.Hex)).ToList(),
-        p.Specifications.OrderBy(s => s.DisplayOrder).Select(s => new SpecDto(s.Label, s.Value)).ToList());
+        p.Specifications.OrderBy(s => s.DisplayOrder).Select(s => new SpecDto(s.Label, s.Value)).ToList(),
+        p.Category.Parent is null ? null : p.Category.Name);
 
     public static CategoryDto ToDto(this Category c) => new(c.Id, c.Name, c.Slug, c.ParentId);
     public static BrandDto ToDto(this Brand b) => new(b.Id, b.Name, b.Slug);

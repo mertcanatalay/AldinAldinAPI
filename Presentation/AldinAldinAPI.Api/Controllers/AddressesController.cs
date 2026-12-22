@@ -1,3 +1,4 @@
+using AldinAldinAPI.Domain.Constants;
 using AldinAldinAPI.Application.DTOs;
 using AldinAldinAPI.Application.Features.Addresses;
 using MediatR;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AldinAldinAPI.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = Roles.Buyer)]
 [Route("api/addresses")]
 public class AddressesController(IMediator mediator) : ControllerBase
 {

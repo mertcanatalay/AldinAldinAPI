@@ -1,4 +1,5 @@
 using AldinAldinAPI.Application.DTOs;
+using AldinAldinAPI.Application.Features.Catalog;
 using AldinAldinAPI.Application.Features.Notifications;
 using AldinAldinAPI.Application.Features.Orders;
 using AldinAldinAPI.Application.Features.Products;
@@ -29,6 +30,9 @@ public class SellerController(IMediator mediator) : ControllerBase
 
     [HttpPut("store/logo")]
     public Task<SellerStoreDto> UpdateStoreLogo(UpdateMyStoreLogoCommand command) => mediator.Send(command);
+
+    [HttpGet("categories")]
+    public async Task<IActionResult> Categories(CancellationToken ct) => Ok(await mediator.Send(new GetSellerCategoriesQuery(), ct));
 
     [HttpGet("products")]
     public Task<List<ProductDto>> Products() => mediator.Send(new GetSellerProductsQuery());

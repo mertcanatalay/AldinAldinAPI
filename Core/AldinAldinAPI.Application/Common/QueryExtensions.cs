@@ -8,7 +8,7 @@ namespace AldinAldinAPI.Application.Common;
 public static class QueryExtensions
 {
     public static IQueryable<Product> WithDetails(this IQueryable<Product> q) => q
-        .Include(p => p.Brand).Include(p => p.Category).Include(p => p.Store)
+        .Include(p => p.Brand).Include(p => p.Category).ThenInclude(c => c!.Parent).Include(p => p.Store)
         .Include(p => p.Images).Include(p => p.Colors).Include(p => p.Specifications);
 
     public static IQueryable<Order> WithDetails(this IQueryable<Order> q) => q

@@ -1,3 +1,4 @@
+using AldinAldinAPI.Domain.Constants;
 using AldinAldinAPI.Application.DTOs;
 using AldinAldinAPI.Application.Features.Cards;
 using AldinAldinAPI.Application.Features.Notifications;
@@ -40,12 +41,15 @@ public class UsersController(IMediator mediator) : ControllerBase
     }
 
     // ---- kayıtlı kartlar
+    [Authorize(Roles = Roles.Buyer)]
     [HttpGet("cards")]
     public Task<List<SavedCardDto>> GetCards() => mediator.Send(new GetMyCardsQuery());
 
+    [Authorize(Roles = Roles.Buyer)]
     [HttpPost("cards")]
     public Task<SavedCardDto> AddCard(AddCardCommand command) => mediator.Send(command);
 
+    [Authorize(Roles = Roles.Buyer)]
     [HttpDelete("cards/{id:guid}")]
     public async Task<IActionResult> DeleteCard(Guid id)
     {
@@ -54,6 +58,7 @@ public class UsersController(IMediator mediator) : ControllerBase
     }
 
     // UI: PATCH { isDefault: true }
+    [Authorize(Roles = Roles.Buyer)]
     [HttpPatch("cards/{id:guid}")]
     public async Task<IActionResult> SetDefaultCard(Guid id)
     {

@@ -14,7 +14,7 @@ namespace AldinAldinAPI.Application.Features.Products;
 
 // ---- POST /products  &  PUT /products/{id}   (UI ProductFormPage payload'ı)
 public record SaveProductCommand(
-    string Name, string Sku, string Brand, string Category, string Description, decimal Price, decimal? OldPrice,
+    string Name, string Sku, string Brand, string Category, string? SubCategory, string Description, decimal Price, decimal? OldPrice,
     int Stock, string? Image, string? Status, bool FreeShipping, bool ShipsToday,
     List<ColorDto>? Colors, List<SpecDto>? Specs) : IRequest<ProductDto>
 {
@@ -38,8 +38,12 @@ public class SaveProductHandler(
         if (await productRead.AnyAsync(p => p.Sku == r.Sku && p.Id != r.Id, ct))
             throw new BusinessException($"'{r.Sku}' SKU kodu başka bir üründe kullanılıyor.");
 
-        var category = await categoryRead.GetSingleAsync(c => c.Name == r.Category, true, ct)
-                       ?? throw new BusinessException($"'{r.Category}' kategorisi bulunamadı.");
+        // ürün her zaman bir alt kategoriye eklenir; ana kategori mağaza türüne uymalı
+        var category = await categoryRead.GetWhere(c => c.Name == r.SubCategory && c.Parent != null && c.Parent.Name == r.Category)
+                           .Include(c => c.Parent).FirstOrDefaultAsync(ct)
+                       ?? throw new BusinessException($"'{r.Category} > {r.SubCategory}' kategorisi bulunamadı.");
+        if (!CategoryRules.AllowsCategory(store.StoreType, category.Parent!.Name))
+            throw new BusinessException($"Mağaza türünüz '{store.StoreType}' olduğu için yalnızca bu kategorinin alt kategorilerine ürün ekleyebilirsiniz.");
 
         // marka yoksa oluştur
         var brandName = r.Brand.Trim();

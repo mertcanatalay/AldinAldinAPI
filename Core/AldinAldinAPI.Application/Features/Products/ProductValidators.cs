@@ -13,6 +13,7 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
         RuleFor(x => x.Sku).NotEmpty().WithMessage("Stok kodu (SKU) zorunludur.").MaximumLength(50);
         RuleFor(x => x.Brand).NotEmpty().WithMessage("Marka zorunludur.").MaximumLength(100);
         RuleFor(x => x.Category).NotEmpty().WithMessage("Kategori zorunludur.");
+        RuleFor(x => x.SubCategory).NotEmpty().WithMessage("Alt kategori zorunludur.");
         RuleFor(x => x.Description).NotEmpty().WithMessage("Açıklama zorunludur.").MaximumLength(5000);
         RuleFor(x => x.Price).GreaterThan(0).WithMessage("Fiyat 0'dan büyük olmalıdır.");
         RuleFor(x => x.OldPrice).GreaterThan(x => x.Price).WithMessage("Eski fiyat, satış fiyatından büyük olmalıdır.")

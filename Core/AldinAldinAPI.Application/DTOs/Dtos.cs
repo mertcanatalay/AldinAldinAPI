@@ -12,9 +12,13 @@ public record SpecDto(string Label, string Value);
 public record ProductDto(
     Guid Id, string Name, string Brand, string Sku, string Category, decimal Price, decimal? OldPrice,
     decimal Rating, int ReviewCount, string Image, int Stock, string Status, bool FreeShipping, bool ShipsToday,
-    string Description, Guid SellerId, string SellerName, List<ColorDto> Colors, List<SpecDto> Specs);
+    string Description, Guid SellerId, string SellerName, List<ColorDto> Colors, List<SpecDto> Specs,
+    string? SubCategory);
 
 public record CategoryDto(Guid Id, string Name, string Slug, Guid? ParentId);
+
+/// Ana kategori ve alt kategorileri (satıcının ürün ekleyebileceği ağaç)
+public record CategoryTreeDto(Guid Id, string Name, string Slug, List<CategoryDto> Children);
 public record BrandDto(Guid Id, string Name, string Slug);
 
 public record ReviewDto(Guid Id, string Author, int Rating, string Comment, DateTime Date, string? Reply);

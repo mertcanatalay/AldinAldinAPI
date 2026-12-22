@@ -217,6 +217,9 @@ namespace AldinAldinAPI.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.HasIndex("ParentId");
 
                     b.HasIndex("Slug")
@@ -236,12 +239,162 @@ namespace AldinAldinAPI.Persistence.Migrations
                         },
                         new
                         {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Telefon & Aksesuarları",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-telefon-aksesuarlari"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Bilgisayar & Tablet",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-bilgisayar-tablet"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Ses Sistemleri & Kulaklık",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-ses-sistemleri-kulaklik"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "TV & Görüntü",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-tv-goruntu"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Fotoğraf & Kamera",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-fotograf-kamera"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Akıllı Saat & Giyilebilir",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-akilli-saat-giyilebilir"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000007"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 7,
+                            IsDeleted = false,
+                            Name = "Oyun & Konsol",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-oyun-konsol"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0001-4000-8000-000000000008"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 8,
+                            IsDeleted = false,
+                            Name = "Küçük Ev Aletleri",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            Slug = "elektronik-kucuk-ev-aletleri"
+                        },
+                        new
+                        {
                             Id = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DisplayOrder = 2,
                             IsDeleted = false,
                             Name = "Ev & Yaşam",
                             Slug = "ev-yasam"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Mobilya",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-mobilya"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Ev Tekstili",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-ev-tekstili"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Mutfak & Sofra",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-mutfak-sofra"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Aydınlatma",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-aydinlatma"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Dekorasyon",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-dekorasyon"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Banyo",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-banyo"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0002-4000-8000-000000000007"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 7,
+                            IsDeleted = false,
+                            Name = "Temizlik & Düzenleme",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            Slug = "ev-yasam-temizlik-duzenleme"
                         },
                         new
                         {
@@ -254,12 +407,535 @@ namespace AldinAldinAPI.Persistence.Migrations
                         },
                         new
                         {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Kadın Giyim",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-kadin-giyim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Erkek Giyim",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-erkek-giyim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Çocuk Giyim",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-cocuk-giyim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Ayakkabı",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-ayakkabi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "İç Giyim & Pijama",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-ic-giyim-pijama"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0003-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Spor Giyim",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            Slug = "giyim-spor-giyim"
+                        },
+                        new
+                        {
                             Id = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DisplayOrder = 4,
                             IsDeleted = false,
                             Name = "Aksesuar",
                             Slug = "aksesuar"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Çanta & Cüzdan",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-canta-cuzdan"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Saat",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-saat"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Takı & Mücevher",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-taki-mucevher"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Güneş Gözlüğü",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-gunes-gozlugu"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Şapka & Bere",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-sapka-bere"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0004-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Kemer & Kravat",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            Slug = "aksesuar-kemer-kravat"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Kozmetik & Kişisel Bakım",
+                            Slug = "kozmetik-kisisel-bakim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Makyaj",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-makyaj"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Cilt Bakımı",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-cilt-bakimi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Saç Bakımı",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-sac-bakimi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Parfüm & Deodorant",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-parfum-deodorant"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Ağız & Diş Bakımı",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-agiz-dis-bakimi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0005-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Erkek Bakım",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000005"),
+                            Slug = "kozmetik-kisisel-bakim-erkek-bakim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 6,
+                            IsDeleted = false,
+                            Name = "Spor & Outdoor",
+                            Slug = "spor-outdoor"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0006-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Fitness & Kondisyon",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            Slug = "spor-outdoor-fitness-kondisyon"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0006-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Kamp & Doğa",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            Slug = "spor-outdoor-kamp-doga"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0006-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Bisiklet & Scooter",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            Slug = "spor-outdoor-bisiklet-scooter"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0006-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Takım Sporları",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            Slug = "spor-outdoor-takim-sporlari"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0006-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Su Sporları",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000006"),
+                            Slug = "spor-outdoor-su-sporlari"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 7,
+                            IsDeleted = false,
+                            Name = "Anne & Bebek",
+                            Slug = "anne-bebek"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0007-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Bebek Bezi & Islak Mendil",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            Slug = "anne-bebek-bebek-bezi-islak-mendil"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0007-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Bebek Arabası & Oto Koltuğu",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            Slug = "anne-bebek-bebek-arabasi-oto-koltugu"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0007-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Emzirme & Beslenme",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            Slug = "anne-bebek-emzirme-beslenme"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0007-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Bebek Odası",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            Slug = "anne-bebek-bebek-odasi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0007-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Oyuncak",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000007"),
+                            Slug = "anne-bebek-oyuncak"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 8,
+                            IsDeleted = false,
+                            Name = "Kitap, Müzik & Hobi",
+                            Slug = "kitap-muzik-hobi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0008-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Kitap",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            Slug = "kitap-muzik-hobi-kitap"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0008-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Kırtasiye & Ofis",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            Slug = "kitap-muzik-hobi-kirtasiye-ofis"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0008-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Müzik Enstrümanları",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            Slug = "kitap-muzik-hobi-muzik-enstrumanlari"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0008-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Hobi & Sanat",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            Slug = "kitap-muzik-hobi-hobi-sanat"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0008-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Film & Müzik",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000008"),
+                            Slug = "kitap-muzik-hobi-film-muzik"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 9,
+                            IsDeleted = false,
+                            Name = "Süpermarket",
+                            Slug = "supermarket"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0009-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Temel Gıda",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            Slug = "supermarket-temel-gida"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0009-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Atıştırmalık",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            Slug = "supermarket-atistirmalik"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0009-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "İçecek",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            Slug = "supermarket-icecek"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0009-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Kahve & Çay",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            Slug = "supermarket-kahve-cay"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0009-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Deterjan & Temizlik",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000009"),
+                            Slug = "supermarket-deterjan-temizlik"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 10,
+                            IsDeleted = false,
+                            Name = "Yapı Market & Bahçe",
+                            Slug = "yapi-market-bahce"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0010-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "El Aletleri",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            Slug = "yapi-market-bahce-el-aletleri"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0010-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Elektrikli Aletler",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            Slug = "yapi-market-bahce-elektrikli-aletler"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0010-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Bahçe & Balkon",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            Slug = "yapi-market-bahce-bahce-balkon"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0010-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Hırdavat",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            Slug = "yapi-market-bahce-hirdavat"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0010-4000-8000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 5,
+                            IsDeleted = false,
+                            Name = "Oto Aksesuar",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000010"),
+                            Slug = "yapi-market-bahce-oto-aksesuar"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000011"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 11,
+                            IsDeleted = false,
+                            Name = "Pet Shop",
+                            Slug = "pet-shop"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0011-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Kedi",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000011"),
+                            Slug = "pet-shop-kedi"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0011-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Köpek",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000011"),
+                            Slug = "pet-shop-kopek"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c01-0011-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Kuş & Akvaryum",
+                            ParentId = new Guid("7a2b1c00-0000-4000-8000-000000000011"),
+                            Slug = "pet-shop-kus-akvaryum"
                         });
                 });
 
