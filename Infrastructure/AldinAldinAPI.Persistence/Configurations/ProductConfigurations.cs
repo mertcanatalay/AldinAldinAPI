@@ -12,6 +12,17 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         b.HasIndex(x => x.Slug).IsUnique();
         b.HasOne(x => x.Parent).WithMany(x => x.Children).HasForeignKey(x => x.ParentId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // UI'daki sabit kategoriler (sabit Id/tarih -> seed her migration'da değişmesin)
+        var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        b.HasData(
+            Seed("7a2b1c00-0000-4000-8000-000000000001", "Elektronik", "elektronik", 1),
+            Seed("7a2b1c00-0000-4000-8000-000000000002", "Ev & Yaşam", "ev-yasam", 2),
+            Seed("7a2b1c00-0000-4000-8000-000000000003", "Giyim", "giyim", 3),
+            Seed("7a2b1c00-0000-4000-8000-000000000004", "Aksesuar", "aksesuar", 4));
+
+        Category Seed(string id, string name, string slug, int order) =>
+            new() { Id = Guid.Parse(id), Name = name, Slug = slug, DisplayOrder = order, CreatedAt = seedDate };
     }
 }
 

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\AldinAldinAPI.Domain\AldinAldinAPI.Domain.csproj" />
+    <ProjectReference Include="..\..\Core\AldinAldinAPI.Application\AldinAldinAPI.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

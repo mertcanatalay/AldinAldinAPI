@@ -223,6 +223,44 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 1,
+                            IsDeleted = false,
+                            Name = "Elektronik",
+                            Slug = "elektronik"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 2,
+                            IsDeleted = false,
+                            Name = "Ev & Yaşam",
+                            Slug = "ev-yasam"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 3,
+                            IsDeleted = false,
+                            Name = "Giyim",
+                            Slug = "giyim"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a2b1c00-0000-4000-8000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 4,
+                            IsDeleted = false,
+                            Name = "Aksesuar",
+                            Slug = "aksesuar"
+                        });
                 });
 
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Favorite", b =>

@@ -1,0 +1,57 @@
+namespace AldinAldinAPI.Application.DTOs;
+
+// Alan adları UI'daki src/types/index.ts ile birebir (JSON camelCase).
+
+public record UserDto(Guid Id, string FirstName, string LastName, string Email, string Phone, string Role);
+
+public record AuthResponse(string Token, DateTime Expiration, string RefreshToken, UserDto User);
+
+public record ColorDto(string Name, string Hex);
+public record SpecDto(string Label, string Value);
+
+public record ProductDto(
+    Guid Id, string Name, string Brand, string Sku, string Category, decimal Price, decimal? OldPrice,
+    decimal Rating, int ReviewCount, string Image, int Stock, string Status, bool FreeShipping, bool ShipsToday,
+    string Description, Guid SellerId, string SellerName, List<ColorDto> Colors, List<SpecDto> Specs);
+
+public record CategoryDto(Guid Id, string Name, string Slug, Guid? ParentId);
+public record BrandDto(Guid Id, string Name, string Slug);
+
+public record ReviewDto(Guid Id, string Author, int Rating, string Comment, DateTime Date, string? Reply);
+
+public record ProductReviewDto(
+    Guid Id, Guid ProductId, string ProductName, string Image, string Author, int Rating, string Comment,
+    DateTime Date, string? Reply);
+
+public record OrderItemDto(Guid ProductId, string Name, string Image, int Quantity, decimal UnitPrice);
+public record TrackingEventDto(string Title, DateTime Date, string Location);
+
+public record OrderDto(
+    string OrderNo, DateTime Date, string CustomerName, string CustomerEmail, string Address,
+    List<OrderItemDto> Items, decimal Total, string Status, DateTime? EstimatedDelivery, DateTime? DeliveredAt,
+    string? CargoCompany, string? TrackingNo, List<TrackingEventDto> TrackingEvents);
+
+public record AddressDto(
+    Guid Id, string Type, string Title, string FullName, string Phone, string City, string District,
+    string? PostalCode, string Line, bool IsDefault);
+
+public record StoreDto(
+    Guid Id, string Name, string? Description, string City, decimal Rating, int ReviewCount, int ProductCount,
+    DateTime JoinedAt, string? ResponseTime);
+
+public record ReturnRequestDto(
+    Guid Id, string OrderNo, Guid ProductId, string ProductName, string Image, string CustomerName,
+    string Reason, string? Note, decimal Amount, string Status, DateTime CreatedAt);
+
+public record SavedCardDto(Guid Id, string Holder, string Last4, string Brand, string Expiry, bool IsDefault);
+
+public record NotificationDto(Guid Id, string Type, string Title, string Message, DateTime Date, bool Read, string? Link);
+
+public record NotificationPreferencesDto(
+    bool OrderEmail, bool OrderSms, bool CampaignEmail, bool CampaignSms, bool PriceAlerts);
+
+public record WeeklyRevenueDto(string Day, decimal Value);
+
+public record DashboardDto(
+    decimal MonthlyRevenue, decimal RevenueChange, int ActiveOrders, int PreparingOrders, int CatalogCount,
+    int CriticalStockCount, decimal AverageBasket, decimal BasketChange, List<WeeklyRevenueDto> WeeklyRevenue);
