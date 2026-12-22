@@ -18,9 +18,12 @@ public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TReq
 
         if (failures.Count > 0)
             throw new RequestValidationException(failures
-                .GroupBy(f => char.ToLowerInvariant(f.PropertyName[0]) + f.PropertyName[1..])   // camelCase (UI form alanları)
+                .GroupBy(f => ToCamelCase(f.PropertyName))   // camelCase (UI form alanları): colors[0].hex
                 .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).Distinct().ToArray()));
 
         return await next(ct);
     }
+
+    private static string ToCamelCase(string path) => string.Join('.', path.Split('.')
+        .Select(p => p.Length == 0 ? p : char.ToLowerInvariant(p[0]) + p[1..]));
 }

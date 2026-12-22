@@ -34,7 +34,7 @@ public class GetMyStoreHandler(IStoreReadRepository read, IProductReadRepository
     {
         var store = await read.GetByOwnerAsync(current.RequiredUserId, ct: ct);
         var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
-        return store.ToDto(count);
+        return store.ToOwnerDto(count);
     }
 }
 
@@ -53,10 +53,10 @@ public class UpdateMyStoreHandler(
         store.Description = r.Description;
         store.City = r.City.Trim();
         store.ResponseTime = r.ResponseTime;
-        store.Iban = r.Iban;
+        store.Iban = string.IsNullOrWhiteSpace(r.Iban) ? null : r.Iban.Replace(" ", "").ToUpperInvariant();
         await write.SaveAsync(ct);
 
         var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
-        return store.ToDto(count);
+        return store.ToOwnerDto(count);
     }
 }

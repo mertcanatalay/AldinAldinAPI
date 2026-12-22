@@ -2,6 +2,7 @@ using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Exceptions;
 using AldinAldinAPI.Domain.Entities.Identity;
 using MediatR;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Identity;
 
 namespace AldinAldinAPI.Application.Features.Auth.Commands;
@@ -10,7 +11,7 @@ namespace AldinAldinAPI.Application.Features.Auth.Commands;
 
 public record ForgotPasswordCommand(string Email) : IRequest;
 
-public class ForgotPasswordHandler(UserManager<User> userManager, IMailService mail) : IRequestHandler<ForgotPasswordCommand>
+public class ForgotPasswordHandler(UserManager<User> userManager, IMailService mail, IConfiguration config) : IRequestHandler<ForgotPasswordCommand>
 {
     public async Task Handle(ForgotPasswordCommand r, CancellationToken ct)
     {
@@ -18,8 +19,12 @@ public class ForgotPasswordHandler(UserManager<User> userManager, IMailService m
         if (user is null) return;     // e-posta var/yok bilgisini sızdırmamak için sessizce bitir
 
         var code = await userManager.GeneratePasswordResetTokenAsync(user);   // 6 haneli kod
+        // UI: /reset-password?email=...&code=... (kodu elle girmeden şifre yenileme)
+        var clientUrl = (config["Client:Url"] ?? "http://localhost:5173").TrimEnd('/');
+        var link = $"{clientUrl}/reset-password?email={Uri.EscapeDataString(user.Email!)}&code={Uri.EscapeDataString(code)}";
         await mail.SendAsync(user.Email!, "AldinAldin şifre sıfırlama kodu",
             $"<p>Merhaba {user.FirstName},</p><p>Şifre sıfırlama kodunuz: <b>{code}</b></p>" +
+            $"<p>Ya da <a href='{link}'>buraya tıklayarak</a> yeni şifrenizi belirleyin.</p>" +
             "<p>Bu isteği siz yapmadıysanız bu e-postayı dikkate almayın.</p>", ct);
     }
 }
