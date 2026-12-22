@@ -1,5 +1,6 @@
 using AldinAldinAPI.Domain.Entities.Identity;
 using AldinAldinAPI.Persistence.Contexts;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +14,9 @@ public static class ServiceRegistration
     {
         services.AddDbContext<AldinAldinDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("PostgreSQL")));
+
+        // token provider'lar (şifre sıfırlama vb.) için gerekli
+        services.AddDataProtection();
 
         // API (JWT) için cookie'siz Identity: UserManager, RoleManager, SignInManager
         services.AddIdentityCore<User>(options =>
