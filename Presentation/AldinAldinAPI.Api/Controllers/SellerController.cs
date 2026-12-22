@@ -27,6 +27,9 @@ public class SellerController(IMediator mediator) : ControllerBase
     [HttpPut("store")]
     public Task<SellerStoreDto> UpdateStore(UpdateMyStoreCommand command) => mediator.Send(command);
 
+    [HttpPut("store/logo")]
+    public Task<SellerStoreDto> UpdateStoreLogo(UpdateMyStoreLogoCommand command) => mediator.Send(command);
+
     [HttpGet("products")]
     public Task<List<ProductDto>> Products() => mediator.Send(new GetSellerProductsQuery());
 

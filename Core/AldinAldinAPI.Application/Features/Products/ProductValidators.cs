@@ -18,7 +18,10 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
         RuleFor(x => x.OldPrice).GreaterThan(x => x.Price).WithMessage("Eski fiyat, satış fiyatından büyük olmalıdır.")
             .When(x => x.OldPrice is not null);
         RuleFor(x => x.Stock).GreaterThanOrEqualTo(0).WithMessage("Stok negatif olamaz.");
-        RuleFor(x => x.Image).MaximumLength(2000);
+        // Görsel ya /api/files ile yüklenmiş olmalı ya da UI'daki hazır görsellerden biri (/images/...)
+        RuleFor(x => x.Image).MaximumLength(500)
+            .Must(i => string.IsNullOrWhiteSpace(i) || i.StartsWith(FileUrls.Prefix + "products/") || i.StartsWith("/images/"))
+            .WithMessage("Ürün görseli önce yüklenmelidir.");
         RuleFor(x => x.Status).Must(s => s is null || Statuses.Contains(s)).WithMessage("Geçersiz ürün durumu.");
 
         RuleForEach(x => x.Colors).ChildRules(c =>

@@ -12,7 +12,19 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // [ApiController] model hataları da UI'nin beklediği { message, errors } formatında dönsün
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var errors = ctx.ModelState.Where(e => e.Value?.Errors.Count > 0).ToDictionary(
+            e => e.Key.Length == 0 ? "body" : char.ToLowerInvariant(e.Key[0]) + e.Key[1..],
+            e => e.Value!.Errors.Select(x => string.IsNullOrEmpty(x.ErrorMessage) ? "Geçersiz değer." : x.ErrorMessage).ToArray());
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        {
+            message = string.Join(" ", errors.Values.SelectMany(v => v).Distinct()),
+            errors
+        });
+    });
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecurityTransformer>();

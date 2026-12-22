@@ -1,3 +1,4 @@
+using AldinAldinAPI.Application.Abstractions.Storage;
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
@@ -23,7 +24,7 @@ public record SaveProductCommand(
 public class SaveProductHandler(
     IProductReadRepository productRead, IProductWriteRepository productWrite,
     ICategoryReadRepository categoryRead, IBrandReadRepository brandRead, IBrandWriteRepository brandWrite,
-    IStoreReadRepository storeRead, ICurrentUserService current) : IRequestHandler<SaveProductCommand, ProductDto>
+    IStoreReadRepository storeRead, ICurrentUserService current, IFileStorage storage) : IRequestHandler<SaveProductCommand, ProductDto>
 {
     public async Task<ProductDto> Handle(SaveProductCommand r, CancellationToken ct)
     {
@@ -77,9 +78,14 @@ public class SaveProductHandler(
 
         // görsel değiştiyse ana görseli yenile
         var image = string.IsNullOrWhiteSpace(r.Image) ? Mappings.DefaultImage : r.Image.Trim();
+        var replacedFiles = new List<string>();
         if (product.Images.FirstOrDefault(i => i.IsMain)?.Url != image)
         {
-            foreach (var old in product.Images.ToList()) product.Images.Remove(old);
+            foreach (var old in product.Images.ToList())
+            {
+                if (FileUrls.ToStoragePath(old.Url) is { } path) replacedFiles.Add(path);
+                product.Images.Remove(old);
+            }
             product.Images.Add(new ProductImage { Url = image, IsMain = true });
         }
 
@@ -93,6 +99,9 @@ public class SaveProductHandler(
             product.Specifications.Add(new ProductSpecification { Label = s.Label, Value = s.Value, DisplayOrder = order++ });
 
         await productWrite.SaveAsync(ct);
+
+        // eski görsel SFTP'den kaldırılır (kayıt başarılı olduktan sonra)
+        foreach (var path in replacedFiles) await storage.DeleteAsync(path, ct);
         return product.ToDto();
     }
 }

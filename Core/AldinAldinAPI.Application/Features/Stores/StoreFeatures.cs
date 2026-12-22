@@ -1,4 +1,5 @@
 using AldinAldinAPI.Application.Abstractions.Services;
+using AldinAldinAPI.Application.Abstractions.Storage;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
 using AldinAldinAPI.Application.Exceptions;
@@ -75,4 +76,26 @@ public class UpdateMyStoreHandler(
     }
 
     private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+}
+
+// ---- PUT /seller/store/logo   (önce POST /files ile yüklenir, dönen url buraya verilir; null = logoyu kaldır)
+public record UpdateMyStoreLogoCommand(string? LogoUrl) : IRequest<SellerStoreDto>;
+
+public class UpdateMyStoreLogoHandler(
+    IStoreReadRepository read, IStoreWriteRepository write, IProductReadRepository productRead,
+    ICurrentUserService current, IFileStorage storage) : IRequestHandler<UpdateMyStoreLogoCommand, SellerStoreDto>
+{
+    public async Task<SellerStoreDto> Handle(UpdateMyStoreLogoCommand r, CancellationToken ct)
+    {
+        var store = await read.GetByOwnerAsync(current.RequiredUserId, tracking: true, ct: ct);
+        var oldPath = FileUrls.ToStoragePath(store.LogoUrl);
+        store.LogoUrl = string.IsNullOrWhiteSpace(r.LogoUrl) ? null : r.LogoUrl.Trim();
+        await write.SaveAsync(ct);
+
+        if (oldPath is not null && oldPath != FileUrls.ToStoragePath(store.LogoUrl))
+            await storage.DeleteAsync(oldPath, ct);
+
+        var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
+        return store.ToOwnerDto(count);
+    }
 }

@@ -32,3 +32,12 @@ public class UpdateMyStoreValidator : AbstractValidator<UpdateMyStoreCommand>
         RuleFor(x => x.AccountHolder).MaximumLength(200);
     }
 }
+
+public class UpdateMyStoreLogoValidator : AbstractValidator<UpdateMyStoreLogoCommand>
+{
+    // Sadece kendi depomuza yüklenmiş mağaza görselleri kabul edilir
+    public UpdateMyStoreLogoValidator() =>
+        RuleFor(x => x.LogoUrl)
+            .Must(u => string.IsNullOrWhiteSpace(u) || u.StartsWith(FileUrls.Prefix + "stores/", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("Logo önce /api/files ile yüklenmelidir.");
+}
