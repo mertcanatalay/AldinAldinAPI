@@ -1,4 +1,5 @@
 using AldinAldinAPI.Application.Abstractions.Cart;
+using AldinAldinAPI.Application.Abstractions.Realtime;
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Exceptions;
@@ -20,7 +21,7 @@ public record CreateOrderResult(string OrderNo);
 public class CreateOrderHandler(
     IOrderReadRepository orderRead, IOrderWriteRepository orderWrite, IAddressReadRepository addressRead,
     IProductReadRepository productRead, INotificationWriteRepository notificationWrite, ICurrentUserService current,
-    ICartStore cartStore, ILogger<CreateOrderHandler> logger)
+    ICartStore cartStore, IRealtimeNotifier realtime, ILogger<CreateOrderHandler> logger)
     : IRequestHandler<CreateOrderCommand, CreateOrderResult>
 {
 
@@ -78,7 +79,11 @@ public class CreateOrderHandler(
         await orderWrite.SaveAsync(ct);
 
         // sipariş kesinleşti: sunucu sepetini boşalt (Redis'e ulaşılamazsa sipariş yine geçerli)
-        try { await cartStore.ClearAsync(userId, ct); }
+        try
+        {
+            await cartStore.ClearAsync(userId, ct);
+            await realtime.CartChangedAsync(userId, new Features.Cart.CartDto([], 0, 0, 0), ct);
+        }
         catch (Exception ex) { logger.LogWarning(ex, "Sipariş {OrderNo} sonrası sepet temizlenemedi", order.OrderNo); }
 
         return new CreateOrderResult(order.OrderNo);
@@ -143,7 +148,7 @@ public record UpdateOrderStatusCommand(string Status, string? CargoCompany = nul
 
 public class UpdateOrderStatusHandler(
     IOrderReadRepository read, IOrderWriteRepository write, IStoreReadRepository storeRead,
-    INotificationWriteRepository notificationWrite, ICurrentUserService current) : IRequestHandler<UpdateOrderStatusCommand>
+    INotificationWriteRepository notificationWrite, ICurrentUserService current, IRealtimeNotifier realtime) : IRequestHandler<UpdateOrderStatusCommand>
 {
     public async Task Handle(UpdateOrderStatusCommand r, CancellationToken ct)
     {
@@ -185,5 +190,7 @@ public class UpdateOrderStatusHandler(
         }, ct);
 
         await write.SaveAsync(ct);
+        // alıcının açık sipariş / kargo takip ekranı kendini yeniler
+        await realtime.OrderUpdatedAsync(order.UserId, order.OrderNo, status.ToText(), ct);
     }
 }

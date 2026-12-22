@@ -1,5 +1,6 @@
 using AldinAldinAPI.Domain.Entities.Identity;
 using AldinAldinAPI.Persistence.Contexts;
+using AldinAldinAPI.Persistence.Interceptors;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,13 @@ public static class ServiceRegistration
 {
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AldinAldinDbContext>(options =>
+        services.AddScoped<NotificationPublishInterceptor>();
+        services.AddDbContext<AldinAldinDbContext>((sp, options) =>
             options.UseNpgsql(configuration.GetConnectionString("PostgreSQL"),
-                // çok sayıda Include olan sorgularda kartezyen patlamayı önler
-                npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+                    // çok sayıda Include olan sorgularda kartezyen patlamayı önler
+                    npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
+                // yeni bildirimler kaydedilince SignalR ile anlık gönderilir
+                .AddInterceptors(sp.GetRequiredService<NotificationPublishInterceptor>()));
 
         // token provider'lar (şifre sıfırlama vb.) için gerekli
         services.AddDataProtection();

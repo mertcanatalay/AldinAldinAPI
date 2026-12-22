@@ -1,4 +1,5 @@
 using AldinAldinAPI.Redis;
+using AldinAldinAPI.SignalR;
 using System.Text;
 using AldinAldinAPI.Api.Middlewares;
 using AldinAldinAPI.Api.OpenApi;
@@ -36,6 +37,7 @@ builder.Services.AddApplicationServices(builder.Configuration["MediatR:LicenseKe
 builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddRedisServices(builder.Configuration);
+builder.Services.AddSignalRServices();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -61,6 +63,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // [Authorize] hatalarını da UI'nin beklediği { message } formatında dön
         options.Events = new JwtBearerEvents
         {
+            // WebSocket/SSE isteklerinde Authorization başlığı gönderilemez: SignalR token'ı ?access_token= ile yollar
+            OnMessageReceived = ctx =>
+            {
+                var accessToken = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(accessToken) && ctx.HttpContext.Request.Path.StartsWithSegments(AldinAldinAPI.SignalR.ServiceRegistration.HubPath))
+                    ctx.Token = accessToken;
+                return Task.CompletedTask;
+            },
             OnChallenge = async ctx =>
             {
                 ctx.HandleResponse();
@@ -78,7 +88,7 @@ builder.Services.AddAuthorization();
 
 // ---- CORS (React / Vite)
 var allowedOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:5173"];
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 var app = builder.Build();
 
@@ -101,5 +111,6 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapSignalRHubs();
 
 app.Run();

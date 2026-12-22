@@ -1,4 +1,5 @@
 using AldinAldinAPI.Application.Abstractions.Cart;
+using AldinAldinAPI.Application.Abstractions.Realtime;
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
@@ -31,7 +32,7 @@ public record ClearCartCommand : IRequest<CartDto>;
 public record MergeCartCommand(List<CartLine> Items) : IRequest<CartDto>;
 
 /// Sepet işlemlerinin ortak kısmı: ürün kontrolü ve Redis içeriğini DB'deki güncel ürünlerle birleştirme
-public class CartService(ICartStore store, IProductReadRepository products, ICurrentUserService current)
+public class CartService(ICartStore store, IProductReadRepository products, ICurrentUserService current, IRealtimeNotifier realtime)
 {
     public Guid UserId => current.RequiredUserId;
 
@@ -71,6 +72,14 @@ public class CartService(ICartStore store, IProductReadRepository products, ICur
             items.Sum(i => i.Entry.Quantity), subTotal, fee);
     }
 
+    /// Değişiklikten sonra güncel sepeti döner ve kullanıcının diğer cihazlarına/sekmelerine gönderir
+    public async Task<CartDto> ChangedAsync(CancellationToken ct)
+    {
+        var cart = await BuildAsync(ct);
+        await realtime.CartChangedAsync(UserId, cart, ct);
+        return cart;
+    }
+
     /// Ekleme sonrası adet stoğu aşıyorsa stoğa çeker
     public async Task AddAsync(Guid productId, string? color, int quantity, CancellationToken ct)
     {
@@ -91,7 +100,7 @@ public class AddCartItemHandler(CartService cart) : IRequestHandler<AddCartItemC
     public async Task<CartDto> Handle(AddCartItemCommand r, CancellationToken ct)
     {
         await cart.AddAsync(r.ProductId, r.Color, r.Quantity, ct);
-        return await cart.BuildAsync(ct);
+        return await cart.ChangedAsync(ct);
     }
 }
 
@@ -102,7 +111,7 @@ public class UpdateCartItemHandler(CartService cart, ICartStore store) : IReques
         var qty = r.Quantity;
         if (qty > 0) qty = Math.Min(qty, (await cart.GetSellableAsync(r.ProductId, ct)).Stock);
         await store.SetQuantityAsync(cart.UserId, r.ProductId, CartService.CleanColor(r.Color), qty, ct);
-        return await cart.BuildAsync(ct);
+        return await cart.ChangedAsync(ct);
     }
 }
 
@@ -111,7 +120,7 @@ public class RemoveCartItemHandler(CartService cart, ICartStore store) : IReques
     public async Task<CartDto> Handle(RemoveCartItemCommand r, CancellationToken ct)
     {
         await store.RemoveAsync(cart.UserId, r.ProductId, CartService.CleanColor(r.Color), ct);
-        return await cart.BuildAsync(ct);
+        return await cart.ChangedAsync(ct);
     }
 }
 
@@ -120,7 +129,7 @@ public class ClearCartHandler(CartService cart, ICartStore store) : IRequestHand
     public async Task<CartDto> Handle(ClearCartCommand r, CancellationToken ct)
     {
         await store.ClearAsync(cart.UserId, ct);
-        return new CartDto([], 0, 0, 0);
+        return await cart.ChangedAsync(ct);
     }
 }
 
@@ -134,6 +143,6 @@ public class MergeCartHandler(CartService cart) : IRequestHandler<MergeCartComma
             try { await cart.AddAsync(line.Key.ProductId, line.Key.Color, line.Sum(i => i.Quantity), ct); }
             catch (BusinessException) { }
         }
-        return await cart.BuildAsync(ct);
+        return await cart.ChangedAsync(ct);
     }
 }
