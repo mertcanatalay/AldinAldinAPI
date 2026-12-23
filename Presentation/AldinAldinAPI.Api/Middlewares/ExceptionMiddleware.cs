@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AldinAldinAPI.Application.Exceptions;
 
 namespace AldinAldinAPI.Api.Middlewares;
@@ -23,9 +24,14 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Beklenmeyen hata: {Path}", context.Request.Path);
-            await WriteAsync(context, StatusCodes.Status500InternalServerError,
-                env.IsDevelopment() ? ex.ToString() : "Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.");
+            var traceId = Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier;
+            logger.LogError(ex, "Beklenmeyen hata: {Method} {Path}", context.Request.Method, context.Request.Path);
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = env.IsDevelopment() ? ex.ToString() : "Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.",
+                traceId
+            });
         }
     }
 

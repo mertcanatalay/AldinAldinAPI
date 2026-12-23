@@ -12,6 +12,7 @@ public static class ServiceRegistration
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(typeof(ServiceRegistration).Assembly);
+            cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.LicenseKey = mediatRLicenseKey;    // MediatR 13+ lisans anahtarı (yoksa sadece uyarı loglanır)
         });

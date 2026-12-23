@@ -1,6 +1,9 @@
 using AldinAldinAPI.Redis;
 using AldinAldinAPI.SignalR;
+using System.Security.Claims;
 using System.Text;
+using Serilog;
+using Serilog.Events;
 using AldinAldinAPI.Api.Middlewares;
 using AldinAldinAPI.Api.OpenApi;
 using AldinAldinAPI.Api.Services;
@@ -12,7 +15,18 @@ using AldinAldinAPI.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
+// Uygulama ayağa kalkarken oluşan hatalar da loglansın (asıl ayarlar appsettings "Serilog" bölümünden okunur)
+Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, config) => config
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithEnvironmentName()
+    .Enrich.WithProperty("Application", "AldinAldinAPI"));
 
 builder.Services.AddControllers()
     // [ApiController] model hataları da UI'nin beklediği { message, errors } formatında dönsün
@@ -92,6 +106,21 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigi
 
 var app = builder.Build();
 
+// her istek için tek satır: yöntem, yol, durum kodu, süre (+ kullanıcı, IP). Gövde loglanmaz.
+app.UseSerilogRequestLogging(o =>
+{
+    o.MessageTemplate = "HTTP {RequestMethod} {RequestPath} -> {StatusCode} ({Elapsed:0} ms)";
+    o.GetLevel = (http, _, ex) =>
+        ex is not null || http.Response.StatusCode >= 500 ? LogEventLevel.Error
+        : http.Request.Path.StartsWithSegments("/hubs") ? LogEventLevel.Debug    // SignalR negotiate/bağlantı gürültüsü
+        : LogEventLevel.Information;
+    o.EnrichDiagnosticContext = (diag, http) =>
+    {
+        diag.Set("UserId", http.User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier));
+        diag.Set("ClientIp", http.Connection.RemoteIpAddress?.ToString());
+        diag.Set("UserAgent", http.Request.Headers.UserAgent.ToString());
+    };
+});
 app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -109,8 +138,20 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
+app.UseMiddleware<LogContextMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapSignalRHubs();
 
-app.Run();
+try
+{
+    app.Run();
+}
+catch (Exception ex) when (ex is not HostAbortedException)   // EF araçları (migrations) host'u bilerek durdurur
+{
+    Log.Fatal(ex, "API beklenmedik şekilde kapandı");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

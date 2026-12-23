@@ -77,6 +77,7 @@ public class CreateOrderHandler(
         await orderWrite.AddAsync(order, ct);
         await NotifySellersAsync(order, products.Values, ct);
         await orderWrite.SaveAsync(ct);
+        logger.LogInformation("Sipariş oluşturuldu {OrderNo} {UserId} {Total} TL {ItemCount} kalem", order.OrderNo, userId, order.Total, order.Items.Count);
 
         // sipariş kesinleşti: sunucu sepetini boşalt (Redis'e ulaşılamazsa sipariş yine geçerli)
         try
@@ -148,7 +149,8 @@ public record UpdateOrderStatusCommand(string Status, string? CargoCompany = nul
 
 public class UpdateOrderStatusHandler(
     IOrderReadRepository read, IOrderWriteRepository write, IStoreReadRepository storeRead,
-    INotificationWriteRepository notificationWrite, ICurrentUserService current, IRealtimeNotifier realtime) : IRequestHandler<UpdateOrderStatusCommand>
+    INotificationWriteRepository notificationWrite, ICurrentUserService current, IRealtimeNotifier realtime,
+    ILogger<UpdateOrderStatusHandler> logger) : IRequestHandler<UpdateOrderStatusCommand>
 {
     public async Task Handle(UpdateOrderStatusCommand r, CancellationToken ct)
     {
@@ -190,6 +192,7 @@ public class UpdateOrderStatusHandler(
         }, ct);
 
         await write.SaveAsync(ct);
+        logger.LogInformation("Sipariş durumu değişti {OrderNo} -> {Status} (mağaza {StoreId})", order.OrderNo, status.ToText(), store.Id);
         // alıcının açık sipariş / kargo takip ekranı kendini yeniler
         await realtime.OrderUpdatedAsync(order.UserId, order.OrderNo, status.ToText(), ct);
     }
