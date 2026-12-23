@@ -5,7 +5,7 @@ using StackExchange.Redis;
 
 namespace AldinAldinAPI.Redis;
 
-/// Sepet = Redis hash'i:  {prefix}cart:{userId}  ->  { "{productId}:{color}": adet }
+/// Sepet = Redis hash'i:  {prefix}cart:{userId}  ->  { "{listingId}:{color}": adet }  (eski satırlarda listingId = productId; geçişte teklif Id = ürün Id)
 public class RedisCartStore(IConnectionMultiplexer redis, IOptions<RedisOptions> options) : ICartStore
 {
     private readonly RedisOptions _o = options.Value;
@@ -13,7 +13,7 @@ public class RedisCartStore(IConnectionMultiplexer redis, IOptions<RedisOptions>
     private TimeSpan Ttl => TimeSpan.FromDays(_o.CartTtlDays);
 
     private RedisKey Key(Guid userId) => $"{_o.KeyPrefix}cart:{userId:N}";
-    private static RedisValue Field(Guid productId, string? color) => $"{productId:N}:{color}";
+    private static RedisValue Field(Guid listingId, string? color) => $"{listingId:N}:{color}";
 
     public Task<IReadOnlyList<CartEntry>> GetAsync(Guid userId, CancellationToken ct = default) => Run(async () =>
     {
@@ -21,29 +21,29 @@ public class RedisCartStore(IConnectionMultiplexer redis, IOptions<RedisOptions>
         return (IReadOnlyList<CartEntry>)entries.Select(Parse).OfType<CartEntry>().ToList();
     });
 
-    public Task<int> IncrementAsync(Guid userId, Guid productId, string? color, int delta, CancellationToken ct = default) => Run(async () =>
+    public Task<int> IncrementAsync(Guid userId, Guid listingId, string? color, int delta, CancellationToken ct = default) => Run(async () =>
     {
         var key = Key(userId);
         var tx = Db.CreateTransaction();
-        var total = tx.HashIncrementAsync(key, Field(productId, color), delta);
+        var total = tx.HashIncrementAsync(key, Field(listingId, color), delta);
         _ = tx.KeyExpireAsync(key, Ttl);
         await tx.ExecuteAsync();
         return (int)await total;
     });
 
-    public Task SetQuantityAsync(Guid userId, Guid productId, string? color, int quantity, CancellationToken ct = default) => Run(async () =>
+    public Task SetQuantityAsync(Guid userId, Guid listingId, string? color, int quantity, CancellationToken ct = default) => Run(async () =>
     {
-        if (quantity <= 0) { await Db.HashDeleteAsync(Key(userId), Field(productId, color)); return true; }
+        if (quantity <= 0) { await Db.HashDeleteAsync(Key(userId), Field(listingId, color)); return true; }
         var key = Key(userId);
         var tx = Db.CreateTransaction();
-        _ = tx.HashSetAsync(key, Field(productId, color), quantity);
+        _ = tx.HashSetAsync(key, Field(listingId, color), quantity);
         _ = tx.KeyExpireAsync(key, Ttl);
         await tx.ExecuteAsync();
         return true;
     });
 
-    public Task RemoveAsync(Guid userId, Guid productId, string? color, CancellationToken ct = default) =>
-        Run(() => Db.HashDeleteAsync(Key(userId), Field(productId, color)));
+    public Task RemoveAsync(Guid userId, Guid listingId, string? color, CancellationToken ct = default) =>
+        Run(() => Db.HashDeleteAsync(Key(userId), Field(listingId, color)));
 
     public Task ClearAsync(Guid userId, CancellationToken ct = default) => Run(() => Db.KeyDeleteAsync(Key(userId)));
 

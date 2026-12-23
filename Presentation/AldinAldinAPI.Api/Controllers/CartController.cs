@@ -21,9 +21,9 @@ public class CartController(IMediator mediator) : ControllerBase
     [HttpPut("items")]
     public async Task<CartDto> Update(UpdateCartItemCommand command, CancellationToken ct) => await mediator.Send(command, ct);
 
-    [HttpDelete("items/{productId:guid}")]
-    public async Task<CartDto> Remove(Guid productId, [FromQuery] string? color, CancellationToken ct) =>
-        await mediator.Send(new RemoveCartItemCommand(productId, color), ct);
+    [HttpDelete("items/{listingId:guid}")]
+    public async Task<CartDto> Remove(Guid listingId, [FromQuery] string? color, CancellationToken ct) =>
+        await mediator.Send(new RemoveCartItemCommand(listingId, color), ct);
 
     [HttpDelete]
     public async Task<CartDto> Clear(CancellationToken ct) => await mediator.Send(new ClearCartCommand(), ct);

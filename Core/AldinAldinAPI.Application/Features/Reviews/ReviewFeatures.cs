@@ -38,7 +38,7 @@ public class GetReviewEligibilityHandler(
             return new(false, "Bu ürünü zaten değerlendirdiniz.");
 
         var delivered = await orderItemRead.GetSingleAsync(i => i.ProductId == r.ProductId
-            && i.Order.UserId == userId && i.Order.Status == OrderStatus.Delivered, false, ct);
+            && i.Order.UserId == userId && i.Shipment.Status == OrderStatus.Delivered, false, ct);
         return delivered is null
             ? new(false, "Ürünü teslim aldıktan sonra değerlendirebilirsiniz.")
             : new(true, null);
@@ -61,14 +61,16 @@ public class CreateReviewHandler(
         if (r.Rating is < 1 or > 5) throw new BusinessException("Puan 1 ile 5 arasında olmalı.");
         var userId = current.RequiredUserId;
 
-        var product = await productRead.GetWhere(p => p.Id == r.ProductId).Include(p => p.Store)
+        var product = await productRead.GetWhere(p => p.Id == r.ProductId)
                           .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Ürün bulunamadı.");
 
         if (await reviewRead.AnyAsync(x => x.ProductId == r.ProductId && x.UserId == userId, ct))
             throw new BusinessException("Bu ürünü zaten değerlendirdiniz.");
 
-        var orderItem = await orderItemRead.GetSingleAsync(i => i.ProductId == r.ProductId
-            && i.Order.UserId == userId && i.Order.Status == OrderStatus.Delivered, false, ct)
+        // yorum, ürünü teslim aldığı satıcının sipariş kalemine bağlanır (o satıcının panelinde görünür)
+        var orderItem = await orderItemRead.GetWhere(i => i.ProductId == r.ProductId
+                && i.Order.UserId == userId && i.Shipment.Status == OrderStatus.Delivered, false)
+            .Include(i => i.Store).OrderByDescending(i => i.CreatedAt).FirstOrDefaultAsync(ct)
             ?? throw new BusinessException("Sadece teslim aldığınız ürünleri değerlendirebilirsiniz.");
 
         var review = new Review
@@ -85,7 +87,7 @@ public class CreateReviewHandler(
 
         await notificationWrite.AddAsync(new Notification
         {
-            UserId = product.Store.OwnerId, Type = NotificationType.Review,
+            UserId = orderItem.Store.OwnerId, Type = NotificationType.Review,
             Title = "Yeni değerlendirme", Message = $"{product.Name} için {r.Rating} yıldızlı yeni bir yorum var.",
             Link = "/seller/reviews"
         }, ct);
@@ -94,6 +96,14 @@ public class CreateReviewHandler(
         var saved = await reviewRead.GetWhere(x => x.Id == review.Id, false).Include(x => x.User).FirstAsync(ct);
         return saved.ToDto();
     }
+}
+
+/// Satıcının sorumlu olduğu yorumlar: kendi sattığı kalemlere yazılanlar
+/// (sipariş kalemi olmayan eski yorumlar katalog sahibi mağazaya düşer)
+internal static class SellerReviewScope
+{
+    public static IQueryable<Review> OfStore(this IQueryable<Review> q, Guid storeId) =>
+        q.Where(x => x.OrderItem != null ? x.OrderItem.StoreId == storeId : x.Product.OwnerStoreId == storeId);
 }
 
 // ---- GET /seller/reviews
@@ -105,7 +115,7 @@ public class GetSellerReviewsHandler(IReviewReadRepository read, IStoreReadRepos
     public async Task<List<ProductReviewDto>> Handle(GetSellerReviewsQuery r, CancellationToken ct)
     {
         var store = await storeRead.GetByOwnerAsync(current.RequiredUserId, ct: ct);
-        var list = await read.GetWhere(x => x.Product.StoreId == store.Id, false)
+        var list = await read.GetWhere(x => true, false).OfStore(store.Id)
             .Include(x => x.User).Include(x => x.Product).ThenInclude(p => p.Images)
             .OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
         return list.Select(x => x.ToProductReviewDto()).ToList();
@@ -125,9 +135,8 @@ public class ReplyReviewHandler(
     public async Task Handle(ReplyReviewCommand r, CancellationToken ct)
     {
         var store = await storeRead.GetByOwnerAsync(current.RequiredUserId, ct: ct);
-        var review = await read.GetWhere(x => x.Id == r.ReviewId).Include(x => x.Product).FirstOrDefaultAsync(ct)
+        var review = await read.GetWhere(x => x.Id == r.ReviewId).OfStore(store.Id).FirstOrDefaultAsync(ct)
                      ?? throw new NotFoundException("Yorum bulunamadı.");
-        if (review.Product.StoreId != store.Id) throw new ForbiddenException();
 
         review.SellerReply = r.Reply.Trim();
         review.RepliedAt = DateTime.UtcNow;

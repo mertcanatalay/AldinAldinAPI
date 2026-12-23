@@ -9613,6 +9613,73 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Listing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CriticalStockLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("FreeShipping")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("OldPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("ShipsToday")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ProductId", "StoreId")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("StoreId", "Sku")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("Listings", t =>
+                        {
+                            t.HasCheckConstraint("CK_Listing_Stock", "\"Stock\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9703,10 +9770,6 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("CargoCompany")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -9772,10 +9835,6 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("TrackingNo")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -9813,6 +9872,9 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
@@ -9827,6 +9889,9 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("ShipmentId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
@@ -9839,9 +9904,13 @@ namespace AldinAldinAPI.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ListingId");
+
                     b.HasIndex("OrderId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ShipmentId");
 
                     b.HasIndex("StoreId");
 
@@ -9905,6 +9974,10 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("BrandId")
                         .HasColumnType("uuid");
 
@@ -9914,15 +9987,9 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("CriticalStockLevel")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<bool>("FreeShipping")
-                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -9932,13 +9999,8 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<decimal?>("OldPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                    b.Property<Guid>("OwnerStoreId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Rating")
                         .HasPrecision(2, 1)
@@ -9947,51 +10009,30 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Property<int>("ReviewCount")
                         .HasColumnType("integer");
 
-                    b.Property<bool>("ShipsToday")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Sku")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Stock")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("StoreId")
-                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Barcode")
+                        .IsUnique()
+                        .HasFilter("\"Barcode\" IS NOT NULL AND \"IsDeleted\" = false");
+
                     b.HasIndex("BrandId");
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("Sku")
-                        .IsUnique();
+                    b.HasIndex("OwnerStoreId");
 
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.HasIndex("Status");
-
-                    b.HasIndex("StoreId");
-
-                    b.ToTable("Products", t =>
-                        {
-                            t.HasCheckConstraint("CK_Product_Stock", "\"Stock\" >= 0");
-                        });
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.ProductColor", b =>
@@ -10260,6 +10301,54 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.ToTable("SavedCards");
                 });
 
+            modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Shipment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CargoCompany")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ShippedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TrackingNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId", "StoreId")
+                        .IsUnique();
+
+                    b.HasIndex("StoreId", "Status");
+
+                    b.ToTable("Shipments");
+                });
+
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Store", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10442,6 +10531,9 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ShipmentId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -10453,6 +10545,8 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("ShipmentId");
 
                     b.ToTable("TrackingEvents");
                 });
@@ -10641,6 +10735,25 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Listing", b =>
+                {
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Product", "Product")
+                        .WithMany("Listings")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Store", "Store")
+                        .WithMany("Listings")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("AldinAldinAPI.Domain.Entities.Identity.User", "User")
@@ -10676,6 +10789,12 @@ namespace AldinAldinAPI.Persistence.Migrations
 
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.OrderItem", b =>
                 {
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("AldinAldinAPI.Domain.Entities.Order", "Order")
                         .WithMany("Items")
                         .HasForeignKey("OrderId")
@@ -10688,15 +10807,25 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Shipment", "Shipment")
+                        .WithMany("Items")
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("AldinAldinAPI.Domain.Entities.Store", "Store")
                         .WithMany()
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Listing");
+
                     b.Navigation("Order");
 
                     b.Navigation("Product");
+
+                    b.Navigation("Shipment");
 
                     b.Navigation("Store");
                 });
@@ -10726,9 +10855,9 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AldinAldinAPI.Domain.Entities.Store", "Store")
-                        .WithMany("Products")
-                        .HasForeignKey("StoreId")
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Store", "OwnerStore")
+                        .WithMany()
+                        .HasForeignKey("OwnerStoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -10736,7 +10865,7 @@ namespace AldinAldinAPI.Persistence.Migrations
 
                     b.Navigation("Category");
 
-                    b.Navigation("Store");
+                    b.Navigation("OwnerStore");
                 });
 
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.ProductColor", b =>
@@ -10828,6 +10957,25 @@ namespace AldinAldinAPI.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Shipment", b =>
+                {
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Order", "Order")
+                        .WithMany("Shipments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Store", b =>
                 {
                     b.HasOne("AldinAldinAPI.Domain.Entities.Identity.User", "Owner")
@@ -10857,7 +11005,14 @@ namespace AldinAldinAPI.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AldinAldinAPI.Domain.Entities.Shipment", "Shipment")
+                        .WithMany("TrackingEvents")
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Order");
+
+                    b.Navigation("Shipment");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -10962,6 +11117,8 @@ namespace AldinAldinAPI.Persistence.Migrations
 
                     b.Navigation("Payment");
 
+                    b.Navigation("Shipments");
+
                     b.Navigation("TrackingEvents");
                 });
 
@@ -10971,14 +11128,23 @@ namespace AldinAldinAPI.Persistence.Migrations
 
                     b.Navigation("Images");
 
+                    b.Navigation("Listings");
+
                     b.Navigation("Reviews");
 
                     b.Navigation("Specifications");
                 });
 
+            modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Shipment", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("TrackingEvents");
+                });
+
             modelBuilder.Entity("AldinAldinAPI.Domain.Entities.Store", b =>
                 {
-                    b.Navigation("Products");
+                    b.Navigation("Listings");
                 });
 #pragma warning restore 612, 618
         }

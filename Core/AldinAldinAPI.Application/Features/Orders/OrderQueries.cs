@@ -63,7 +63,7 @@ public class GetSellerOrdersHandler(IOrderReadRepository read, IStoreReadReposit
 public record GetDashboardQuery : IRequest<DashboardDto>;
 
 public class GetDashboardHandler(
-    IOrderItemReadRepository itemRead, IProductReadRepository productRead, IStoreReadRepository storeRead,
+    IOrderItemReadRepository itemRead, IListingReadRepository listingRead, IStoreReadRepository storeRead,
     ICurrentUserService current) : IRequestHandler<GetDashboardQuery, DashboardDto>
 {
     private static readonly CultureInfo Tr = new("tr-TR");
@@ -89,9 +89,10 @@ public class GetDashboardHandler(
         var lastMonth = thisMonth.AddMonths(-1);
 
         // son 2 ayın kalemleri (iptaller hariç)
-        var items = await itemRead.GetWhere(i => i.StoreId == store.Id && i.Order.Status != OrderStatus.Cancelled
+        // durum = mağazanın kendi paketinin durumu
+        var items = await itemRead.GetWhere(i => i.StoreId == store.Id && i.Shipment.Status != OrderStatus.Cancelled
                                                  && i.Order.CreatedAt >= lastMonth, false)
-            .Select(i => new Row(i.OrderId, i.Order.CreatedAt, i.Order.Status, i.UnitPrice * i.Quantity))
+            .Select(i => new Row(i.OrderId, i.Order.CreatedAt, i.Shipment.Status, i.UnitPrice * i.Quantity))
             .ToListAsync(ct);
 
         var thisMonthRows = items.Where(i => i.CreatedAt >= thisMonth).ToList();
@@ -104,10 +105,11 @@ public class GetDashboardHandler(
             .Select(i => i.OrderId).Distinct().Count();
         var preparing = items.Where(i => i.Status == OrderStatus.Preparing).Select(i => i.OrderId).Distinct().Count();
 
-        var products = productRead.GetWhere(p => p.StoreId == store.Id, false);
-        var catalogCount = await products.CountAsync(ct);
-        var criticalCount = await products.CountAsync(p => p.Status == ProductStatus.Published
-                                                           && p.Stock <= p.CriticalStockLevel, ct);
+        // katalog = mağazanın satıcı teklifleri
+        var listings = listingRead.GetWhere(l => l.StoreId == store.Id, false);
+        var catalogCount = await listings.CountAsync(ct);
+        var criticalCount = await listings.CountAsync(l => l.Status == ProductStatus.Published
+                                                           && l.Stock <= l.CriticalStockLevel, ct);
 
         // son 7 gün
         var weekly = Enumerable.Range(0, 7).Select(d => now.Date.AddDays(d - 6)).Select(day =>

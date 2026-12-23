@@ -32,5 +32,6 @@ public class Store : BaseEntity
     public int ReviewCount { get; set; }
     public string? ResponseTime { get; set; }
 
-    public ICollection<Product> Products { get; set; } = new List<Product>();
+    /// Mağazanın satıcı teklifleri (sattığı ürünler)
+    public ICollection<Listing> Listings { get; set; } = new List<Listing>();
 }

@@ -40,12 +40,12 @@ public static class EnumText
     public static AddressType ToAddressType(string text) => Parse(Address, text, "adres tipi");
 
     // 'Kritik Stok' ve 'Tükeniyor' kayıtlı değil, stoktan hesaplanır
-    public static string StatusText(this Product p) => p.Status switch
+    public static string StatusText(this Listing l) => l.Status switch
     {
         ProductStatus.Draft => "Taslak",
         ProductStatus.Archived => "Arşivlendi",
-        _ when p.Stock <= 3 => "Tükeniyor",
-        _ when p.Stock <= p.CriticalStockLevel => "Kritik Stok",
+        _ when l.Stock <= 3 => "Tükeniyor",
+        _ when l.Stock <= l.CriticalStockLevel => "Kritik Stok",
         _ => "Yayında"
     };
 

@@ -17,6 +17,7 @@ public class AldinAldinDbContext : IdentityDbContext<User, AppRole, Guid>
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<ProductColor> ProductColors => Set<ProductColor>();
     public DbSet<ProductSpecification> ProductSpecifications => Set<ProductSpecification>();
@@ -26,6 +27,7 @@ public class AldinAldinDbContext : IdentityDbContext<User, AppRole, Guid>
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<SavedCard> SavedCards => Set<SavedCard>();

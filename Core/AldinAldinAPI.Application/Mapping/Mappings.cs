@@ -18,16 +18,30 @@ public static class Mappings
     public static string MainImage(this Product p) =>
         p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).FirstOrDefault()?.Url ?? DefaultImage;
 
-    // Include: Brand, Category(+Parent), Store, Images, Colors, Specifications (bkz. QueryExtensions.WithDetails)
+    // Include: Brand, Category(+Parent), Listings(+Store), Images, Colors, Specifications (bkz. QueryExtensions.WithDetails)
     // Category = ana kategori, SubCategory = alt kategori (eski ürünlerde null olabilir)
-    public static ProductDto ToDto(this Product p) => new(
-        p.Id, p.Name, p.Brand.Name, p.Sku, p.Category.Parent?.Name ?? p.Category.Name, p.Price, p.OldPrice, p.Rating, p.ReviewCount,
-        p.MainImage(), p.Stock, p.StatusText(), p.FreeShipping, p.ShipsToday, p.Description,
-        p.StoreId, p.Store.Name,
-        p.Colors.Select(c => new ColorDto(c.Name, c.Hex)).ToList(),
-        p.Specifications.OrderBy(s => s.DisplayOrder).Select(s => new SpecDto(s.Label, s.Value)).ToList(),
-        p.Category.Parent is null ? null : p.Category.Name,
-        p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.Url).ToList());
+    // listing: fiyat/stok alanlarının alınacağı teklif; verilmezse öne çıkan teklif.
+    // viewerStoreId: satıcı panelinde katalog düzenleme yetkisini (CanEditCatalog) hesaplamak için.
+    public static ProductDto ToDto(this Product p, Listing? listing = null, Guid? viewerStoreId = null)
+    {
+        var l = listing ?? p.Featured();
+        var offers = p.Ranked();
+        return new ProductDto(
+            p.Id, p.Name, p.Brand.Name, l?.Sku ?? "", p.Category.Parent?.Name ?? p.Category.Name,
+            l?.Price ?? 0, l?.OldPrice, p.Rating, p.ReviewCount,
+            p.MainImage(), l?.Stock ?? 0, l?.StatusText() ?? "Taslak", l?.FreeShipping ?? false, l?.ShipsToday ?? false,
+            p.Description, l?.StoreId ?? p.OwnerStoreId, l?.Store?.Name ?? "",
+            p.Colors.Select(c => new ColorDto(c.Name, c.Hex)).ToList(),
+            p.Specifications.OrderBy(s => s.DisplayOrder).Select(s => new SpecDto(s.Label, s.Value)).ToList(),
+            p.Category.Parent is null ? null : p.Category.Name,
+            p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.Url).ToList(),
+            l?.Id, p.Barcode, offers.Count, offers.Select(o => o.ToOfferDto()).ToList(),
+            viewerStoreId is null ? null : p.OwnerStoreId == viewerStoreId);
+    }
+
+    // Include: Store
+    public static OfferDto ToOfferDto(this Listing l) => new(
+        l.Id, l.StoreId, l.Store?.Name ?? "", l.Store?.Rating ?? 0, l.Price, l.OldPrice, l.Stock, l.FreeShipping, l.ShipsToday);
 
     public static CategoryDto ToDto(this Category c) => new(c.Id, c.Name, c.Slug, c.ParentId);
     public static BrandDto ToDto(this Brand b) => new(b.Id, b.Name, b.Slug);
@@ -41,18 +55,42 @@ public static class Mappings
         r.Id, r.ProductId, r.Product.Name, r.Product.MainImage(), AuthorName(r.User), r.Rating, r.Comment,
         r.CreatedAt, r.SellerReply);
 
-    /// Include: User, Items, TrackingEvents. storeId verilirse sadece o mağazanın kalemleri döner.
+    /// Include: User, Items, Shipments(+Store), TrackingEvents (bkz. QueryExtensions.WithDetails).
+    /// storeId verilirse (satıcı paneli) yalnızca o mağazanın gönderimi ve kalemleri döner.
     public static OrderDto ToDto(this Order o, Guid? storeId = null)
     {
-        var items = o.Items.Where(i => storeId is null || i.StoreId == storeId).ToList();
-        var total = storeId is null ? o.Total : items.Sum(i => i.UnitPrice * i.Quantity);
+        var shipments = o.Shipments.Where(s => storeId is null || s.StoreId == storeId).OrderBy(s => s.CreatedAt).ToList();
+        var dtos = shipments.Select(s => s.ToDto(o)).ToList();
+        var items = dtos.SelectMany(s => s.Items).ToList();
+        var events = o.TrackingEvents
+            .Where(t => t.ShipmentId is null || shipments.Any(s => s.Id == t.ShipmentId))
+            .OrderByDescending(t => t.EventDate).Select(t => t.ToDto(o)).ToList();
+
+        // satıcı: kendi gönderimi; alıcı: genel durum (+ tek gönderimliyse onun kargo bilgisi)
+        var own = storeId is null ? (shipments.Count(s => s.Status != OrderStatus.Cancelled) == 1
+            ? shipments.First(s => s.Status != OrderStatus.Cancelled) : null) : shipments.FirstOrDefault();
         return new OrderDto(
             o.OrderNo, o.CreatedAt, o.ShippingFullName, o.User.Email!,
             $"{o.ShippingLine}, {o.ShippingDistrict}/{o.ShippingCity}",
-            items.Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.ImageUrl, i.Quantity, i.UnitPrice)).ToList(),
-            total, o.Status.ToText(), o.EstimatedDelivery, o.DeliveredAt, o.CargoCompany, o.TrackingNo,
-            o.TrackingEvents.OrderByDescending(t => t.EventDate)
-                .Select(t => new TrackingEventDto(t.Title, t.EventDate, t.Location)).ToList());
+            items,
+            storeId is null ? o.Total : items.Sum(i => i.UnitPrice * i.Quantity),
+            storeId is null ? o.Status.ToText() : (own?.Status ?? o.Status).ToText(),
+            o.EstimatedDelivery,
+            storeId is null ? o.DeliveredAt : own?.DeliveredAt,
+            own?.CargoCompany, own?.TrackingNo, events, dtos, o.ShippingPhone);
+    }
+
+    private static ShipmentDto ToDto(this Shipment s, Order o) => new(
+        s.Id, s.StoreId, s.Store?.Name ?? "", s.Status.ToText(), s.CargoCompany, s.TrackingNo, s.ShippedAt, s.DeliveredAt,
+        o.Items.Where(i => i.ShipmentId == s.Id).Select(i => new OrderItemDto(
+            i.ProductId, i.ProductName, i.ImageUrl, i.Quantity, i.UnitPrice, i.ListingId, i.StoreId, s.Store?.Name, s.Status.ToText())).ToList(),
+        o.TrackingEvents.Where(t => t.ShipmentId == s.Id).OrderByDescending(t => t.EventDate).Select(t => t.ToDto(o)).ToList());
+
+    // gönderim olaylarında hangi satıcıya ait olduğu başlığa eklenir (çok satıcılı siparişte ayırt edilsin)
+    private static TrackingEventDto ToDto(this TrackingEvent t, Order o)
+    {
+        var store = t.ShipmentId is null || o.Shipments.Count < 2 ? null : o.Shipments.FirstOrDefault(s => s.Id == t.ShipmentId)?.Store?.Name;
+        return new TrackingEventDto(store is null ? t.Title : $"{t.Title} ({store})", t.EventDate, t.Location);
     }
 
     public static AddressDto ToDto(this Address a) => new(

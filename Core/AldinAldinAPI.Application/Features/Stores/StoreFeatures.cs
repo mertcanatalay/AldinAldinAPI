@@ -14,13 +14,13 @@ namespace AldinAldinAPI.Application.Features.Stores;
 // ---- GET /stores/{id}
 public record GetStoreByIdQuery(Guid Id) : IRequest<StoreDto>;
 
-public class GetStoreByIdHandler(IStoreReadRepository read, IProductReadRepository productRead)
+public class GetStoreByIdHandler(IStoreReadRepository read, IListingReadRepository listingRead)
     : IRequestHandler<GetStoreByIdQuery, StoreDto>
 {
     public async Task<StoreDto> Handle(GetStoreByIdQuery r, CancellationToken ct)
     {
         var store = await read.GetByIdAsync(r.Id, false, ct) ?? throw new NotFoundException("Mağaza bulunamadı.");
-        var count = await productRead.GetWhere(p => p.StoreId == r.Id && p.Status == ProductStatus.Published, false).CountAsync(ct);
+        var count = await listingRead.GetWhere(p => p.StoreId == r.Id && p.Status == ProductStatus.Published, false).CountAsync(ct);
         return store.ToDto(count);
     }
 }
@@ -28,13 +28,13 @@ public class GetStoreByIdHandler(IStoreReadRepository read, IProductReadReposito
 // ---- GET /seller/store
 public record GetMyStoreQuery : IRequest<SellerStoreDto>;
 
-public class GetMyStoreHandler(IStoreReadRepository read, IProductReadRepository productRead, ICurrentUserService current)
+public class GetMyStoreHandler(IStoreReadRepository read, IListingReadRepository listingRead, ICurrentUserService current)
     : IRequestHandler<GetMyStoreQuery, SellerStoreDto>
 {
     public async Task<SellerStoreDto> Handle(GetMyStoreQuery r, CancellationToken ct)
     {
         var store = await read.GetByOwnerAsync(current.RequiredUserId, ct: ct);
-        var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
+        var count = await listingRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
         return store.ToOwnerDto(count);
     }
 }
@@ -47,7 +47,7 @@ public record UpdateMyStoreCommand(
     : IRequest<SellerStoreDto>;
 
 public class UpdateMyStoreHandler(
-    IStoreReadRepository read, IStoreWriteRepository write, IProductReadRepository productRead, ICurrentUserService current)
+    IStoreReadRepository read, IStoreWriteRepository write, IListingReadRepository listingRead, ICurrentUserService current)
     : IRequestHandler<UpdateMyStoreCommand, SellerStoreDto>
 {
     public async Task<SellerStoreDto> Handle(UpdateMyStoreCommand r, CancellationToken ct)
@@ -71,7 +71,7 @@ public class UpdateMyStoreHandler(
         store.AccountHolder = Clean(r.AccountHolder);
         await write.SaveAsync(ct);
 
-        var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
+        var count = await listingRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
         return store.ToOwnerDto(count);
     }
 
@@ -82,7 +82,7 @@ public class UpdateMyStoreHandler(
 public record UpdateMyStoreLogoCommand(string? LogoUrl) : IRequest<SellerStoreDto>;
 
 public class UpdateMyStoreLogoHandler(
-    IStoreReadRepository read, IStoreWriteRepository write, IProductReadRepository productRead,
+    IStoreReadRepository read, IStoreWriteRepository write, IListingReadRepository listingRead,
     ICurrentUserService current, IFileStorage storage) : IRequestHandler<UpdateMyStoreLogoCommand, SellerStoreDto>
 {
     public async Task<SellerStoreDto> Handle(UpdateMyStoreLogoCommand r, CancellationToken ct)
@@ -96,7 +96,7 @@ public class UpdateMyStoreLogoHandler(
         if (oldUrl is not null && oldUrl != store.LogoUrl && storage.IsOwnUrl(oldUrl))
             await storage.DeleteAsync(oldUrl, ct);
 
-        var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
+        var count = await listingRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
         return store.ToOwnerDto(count);
     }
 }

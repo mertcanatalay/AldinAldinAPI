@@ -1,23 +1,21 @@
 using AldinAldinAPI.Domain.Entities.Common;
-using AldinAldinAPI.Domain.Enums;
 
 namespace AldinAldinAPI.Domain.Entities;
 
+/// <summary>
+/// Katalog ürünü: ürünün kendisi (ad, marka, görseller, özellikler, yorumlar). Tek kayıttır.
+/// Fiyat, stok ve satış durumu satıcıya özeldir ve <see cref="Listing"/> (satıcı teklifi) içinde tutulur;
+/// aynı ürünü birden fazla mağaza kendi teklifiyle satabilir.
+/// </summary>
 public class Product : BaseEntity
 {
     public string Name { get; set; } = null!;
     public string Slug { get; set; } = null!;
-    public string Sku { get; set; } = null!;
+    /// Barkod / GTIN: satıcıların aynı ürünü katalogda bulmasını sağlayan eşleştirme anahtarı
+    public string? Barcode { get; set; }
     public string Description { get; set; } = null!;
-    public decimal Price { get; set; }
-    public decimal? OldPrice { get; set; }
-    public int Stock { get; set; }
-    public int CriticalStockLevel { get; set; } = 10;
-    public ProductStatus Status { get; set; } = ProductStatus.Draft;
-    public bool FreeShipping { get; set; }
-    public bool ShipsToday { get; set; }
 
-    // denormalize – listelemede hızlı okuma için
+    // denormalize – listelemede hızlı okuma için (tüm satıcıların müşterilerinin yorumları)
     public decimal Rating { get; set; }
     public int ReviewCount { get; set; }
 
@@ -25,9 +23,12 @@ public class Product : BaseEntity
     public Category Category { get; set; } = null!;
     public Guid BrandId { get; set; }
     public Brand Brand { get; set; } = null!;
-    public Guid StoreId { get; set; }
-    public Store Store { get; set; } = null!;
 
+    /// Ürünü kataloğa ekleyen mağaza: katalog bilgilerini (ad, açıklama, görsel...) yalnızca o düzenleyebilir
+    public Guid OwnerStoreId { get; set; }
+    public Store OwnerStore { get; set; } = null!;
+
+    public ICollection<Listing> Listings { get; set; } = new List<Listing>();
     public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
     public ICollection<ProductColor> Colors { get; set; } = new List<ProductColor>();
     public ICollection<ProductSpecification> Specifications { get; set; } = new List<ProductSpecification>();

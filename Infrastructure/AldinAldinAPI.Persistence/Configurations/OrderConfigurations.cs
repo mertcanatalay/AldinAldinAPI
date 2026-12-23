@@ -27,12 +27,25 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.Property(x => x.ShippingDistrict).HasMaxLength(50);
         b.Property(x => x.ShippingPostalCode).HasMaxLength(10);
         b.Property(x => x.ShippingLine).HasMaxLength(500);
-        b.Property(x => x.CargoCompany).HasMaxLength(50);
-        b.Property(x => x.TrackingNo).HasMaxLength(50);
 
         b.HasOne(x => x.User).WithMany(x => x.Orders).HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Payment).WithOne(x => x.Order).HasForeignKey<Payment>(x => x.OrderId);
+    }
+}
+
+public class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
+{
+    public void Configure(EntityTypeBuilder<Shipment> b)
+    {
+        b.Property(x => x.CargoCompany).HasMaxLength(50);
+        b.Property(x => x.TrackingNo).HasMaxLength(50);
+        // siparişte mağaza başına tek gönderim
+        b.HasIndex(x => new { x.OrderId, x.StoreId }).IsUnique();
+        b.HasIndex(x => new { x.StoreId, x.Status });
+        b.HasOne(x => x.Order).WithMany(x => x.Shipments).HasForeignKey(x => x.OrderId);
+        b.HasOne(x => x.Store).WithMany().HasForeignKey(x => x.StoreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -44,7 +57,11 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         b.Property(x => x.ImageUrl).HasMaxLength(500);
         b.Property(x => x.Color).HasMaxLength(50);
         b.HasOne(x => x.Order).WithMany(x => x.Items).HasForeignKey(x => x.OrderId);
+        b.HasOne(x => x.Shipment).WithMany(x => x.Items).HasForeignKey(x => x.ShipmentId)
+            .OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.Listing).WithMany().HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Store).WithMany().HasForeignKey(x => x.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
@@ -58,6 +75,8 @@ public class TrackingEventConfiguration : IEntityTypeConfiguration<TrackingEvent
         b.Property(x => x.Title).HasMaxLength(150);
         b.Property(x => x.Location).HasMaxLength(100);
         b.HasOne(x => x.Order).WithMany(x => x.TrackingEvents).HasForeignKey(x => x.OrderId);
+        b.HasOne(x => x.Shipment).WithMany(x => x.TrackingEvents).HasForeignKey(x => x.ShipmentId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

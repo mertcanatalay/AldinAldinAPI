@@ -12,7 +12,7 @@ public class CreateOrderValidator : AbstractValidator<CreateOrderCommand>
         RuleFor(x => x.Items).NotEmpty().WithMessage("Sepetiniz boş.");
         RuleForEach(x => x.Items).ChildRules(i =>
         {
-            i.RuleFor(x => x.ProductId).NotEmpty();
+            i.RuleFor(x => x).Must(x => x.ListingId is not null || x.ProductId is not null).WithMessage("Ürün seçilmelidir.");
             i.RuleFor(x => x.Quantity).InclusiveBetween(1, 99).WithMessage("Adet 1 ile 99 arasında olmalıdır.");
             i.RuleFor(x => x.Color).MaximumLength(50);
         });

@@ -37,6 +37,18 @@ public class SellerController(IMediator mediator) : ControllerBase
     [HttpGet("products")]
     public Task<List<ProductDto>> Products() => mediator.Send(new GetSellerProductsQuery());
 
+    /// Ürün düzenleme formu: ürün + satıcının kendi teklifi (canEditCatalog: katalog bilgilerini düzenleyebilir mi)
+    [HttpGet("products/{id:guid}")]
+    public Task<ProductDto> Product(Guid id) => mediator.Send(new GetSellerProductQuery(id));
+
+    /// Ürün Ekle: katalogda barkod / ad / marka ile ara (ürün varsa yeni ürün açmak yerine teklif verilir)
+    [HttpGet("catalog")]
+    public Task<List<CatalogMatchDto>> SearchCatalog([FromQuery] string q) => mediator.Send(new SearchCatalogQuery(q));
+
+    /// Katalogdaki mevcut bir ürünü kendi fiyat ve stoğunla satmaya başla
+    [HttpPost("listings")]
+    public Task<ProductDto> CreateListing(CreateListingCommand command) => mediator.Send(command);
+
     // ---- siparişler
     [HttpGet("orders")]
     public Task<List<OrderDto>> Orders() => mediator.Send(new GetSellerOrdersQuery());

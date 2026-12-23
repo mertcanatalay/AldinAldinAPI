@@ -9,6 +9,12 @@ public class OrderItem : BaseEntity
     public Order Order { get; set; } = null!;
     public Guid ProductId { get; set; }
     public Product Product { get; set; } = null!;
+    /// Satın alınan satıcı teklifi (stok buradan düşer / iadede buraya döner)
+    public Guid ListingId { get; set; }
+    public Listing Listing { get; set; } = null!;
+    /// Kalemin içinde gönderildiği mağaza paketi
+    public Guid ShipmentId { get; set; }
+    public Shipment Shipment { get; set; } = null!;
     public Guid StoreId { get; set; }
     public Store Store { get; set; } = null!;
 

@@ -33,20 +33,37 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
     {
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
         b.Property(x => x.Slug).HasMaxLength(250).IsRequired();
-        b.Property(x => x.Sku).HasMaxLength(50).IsRequired();
+        b.Property(x => x.Barcode).HasMaxLength(50);
         b.Property(x => x.Rating).HasPrecision(2, 1);
         b.HasIndex(x => x.Slug).IsUnique();
-        b.HasIndex(x => x.Sku).IsUnique();
-        b.HasIndex(x => x.Status);
+        // aynı barkodla ikinci katalog ürünü açılamaz (silinmiş ürünler hariç)
+        b.HasIndex(x => x.Barcode).IsUnique().HasFilter("\"Barcode\" IS NOT NULL AND \"IsDeleted\" = false");
 
         b.HasOne(x => x.Category).WithMany(x => x.Products).HasForeignKey(x => x.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Brand).WithMany(x => x.Products).HasForeignKey(x => x.BrandId)
             .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Store).WithMany(x => x.Products).HasForeignKey(x => x.StoreId)
+        b.HasOne(x => x.OwnerStore).WithMany().HasForeignKey(x => x.OwnerStoreId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class ListingConfiguration : IEntityTypeConfiguration<Listing>
+{
+    public void Configure(EntityTypeBuilder<Listing> b)
+    {
+        b.Property(x => x.Sku).HasMaxLength(50).IsRequired();
+        b.HasIndex(x => x.Status);
+        // mağaza başına ürün için tek teklif, SKU mağaza içinde benzersiz (silinmiş teklifler hariç)
+        b.HasIndex(x => new { x.ProductId, x.StoreId }).IsUnique().HasFilter("\"IsDeleted\" = false");
+        b.HasIndex(x => new { x.StoreId, x.Sku }).IsUnique().HasFilter("\"IsDeleted\" = false");
+
+        b.HasOne(x => x.Product).WithMany(x => x.Listings).HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.Store).WithMany(x => x.Listings).HasForeignKey(x => x.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        b.ToTable(t => t.HasCheckConstraint("CK_Product_Stock", "\"Stock\" >= 0"));
+        b.ToTable(t => t.HasCheckConstraint("CK_Listing_Stock", "\"Stock\" >= 0"));
     }
 }
 

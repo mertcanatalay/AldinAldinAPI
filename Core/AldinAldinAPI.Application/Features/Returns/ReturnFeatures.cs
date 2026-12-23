@@ -23,8 +23,9 @@ public class GetMyReturnsHandler(IReturnRequestReadRepository read, ICurrentUser
         .Select(x => x.ToDto()).ToList();
 }
 
-// ---- POST /returns   { orderNo, productId, reason, note? }
-public record CreateReturnCommand(string OrderNo, Guid ProductId, string Reason, string? Note) : IRequest<ReturnRequestDto>;
+// ---- POST /returns   { orderNo, productId, listingId?, reason, note? }
+// listingId: aynı ürün siparişte birden fazla satıcıdan alındıysa hangi kalem olduğunu belirtir
+public record CreateReturnCommand(string OrderNo, Guid ProductId, string Reason, string? Note, Guid? ListingId = null) : IRequest<ReturnRequestDto>;
 
 public class CreateReturnHandler(
     IReturnRequestReadRepository read, IReturnRequestWriteRepository write, IOrderItemReadRepository itemRead,
@@ -37,13 +38,14 @@ public class CreateReturnHandler(
     {
         var userId = current.RequiredUserId;
         var item = await itemRead.GetWhere(i => i.Order.OrderNo == r.OrderNo && i.Order.UserId == userId
-                                                && i.ProductId == r.ProductId)
-                       .Include(i => i.Order).Include(i => i.Store).FirstOrDefaultAsync(ct)
+                                                && i.ProductId == r.ProductId && (r.ListingId == null || i.ListingId == r.ListingId))
+                       .Include(i => i.Order).Include(i => i.Shipment).Include(i => i.Store).FirstOrDefaultAsync(ct)
                    ?? throw new NotFoundException("Siparişte bu ürün bulunamadı.");
 
-        if (item.Order.Status != OrderStatus.Delivered)
-            throw new BusinessException("Sadece teslim edilmiş siparişler için iade talebi oluşturulabilir.");
-        if (item.Order.DeliveredAt < DateTime.UtcNow.AddDays(-ReturnDays))
+        // kalemin paketi teslim edildiyse iade açılır (siparişin diğer paketleri yolda olabilir)
+        if (item.Shipment.Status != OrderStatus.Delivered)
+            throw new BusinessException("Sadece teslim edilmiş ürünler için iade talebi oluşturulabilir.");
+        if (item.Shipment.DeliveredAt < DateTime.UtcNow.AddDays(-ReturnDays))
             throw new BusinessException($"İade süresi ({ReturnDays} gün) dolmuş.");
         if (await read.AnyAsync(x => x.OrderItemId == item.Id && x.Status != ReturnStatus.Rejected, ct))
             throw new BusinessException("Bu ürün için zaten bir iade talebiniz var.");
@@ -94,7 +96,7 @@ public class UpdateReturnStatusHandler(
     {
         var store = await storeRead.GetByOwnerAsync(current.RequiredUserId, ct: ct);
         var request = await read.GetWhere(x => x.Id == r.Id)
-                          .Include(x => x.OrderItem).ThenInclude(i => i.Product)
+                          .Include(x => x.OrderItem).ThenInclude(i => i.Listing)
                           .Include(x => x.OrderItem).ThenInclude(i => i.Order)
                           .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("İade talebi bulunamadı.");
         if (request.OrderItem.StoreId != store.Id) throw new NotFoundException("İade talebi bulunamadı.");
@@ -112,7 +114,7 @@ public class UpdateReturnStatusHandler(
         request.Status = status;
         request.SellerNote = r.SellerNote ?? request.SellerNote;
         if (status is ReturnStatus.Refunded or ReturnStatus.Rejected) request.ResolvedAt = DateTime.UtcNow;
-        if (status == ReturnStatus.Refunded) request.OrderItem.Product.Stock += request.Quantity;
+        if (status == ReturnStatus.Refunded) request.OrderItem.Listing.Stock += request.Quantity;   // satıcının teklifine geri
         // ödeme sağlayıcısı entegre edilince Refunded'da para iadesi burada tetiklenecek
 
         await notificationWrite.AddAsync(new Notification

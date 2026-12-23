@@ -13,14 +13,15 @@ using Microsoft.Extensions.Logging;
 
 namespace AldinAldinAPI.Application.Features.Orders;
 
-// ---- POST /orders   { addressId, shipping: 'standard'|'sameDay', items: [{ productId, quantity, color? }] }
-public record CreateOrderItem(Guid ProductId, int Quantity, string? Color = null);
+// ---- POST /orders   { addressId, shipping: 'standard'|'sameDay', items: [{ listingId, quantity, color? }] }
+// Kalem satıcı teklifine bağlıdır; yalnızca productId gelirse (eski istemci) ürünün öne çıkan teklifi kullanılır.
+public record CreateOrderItem(Guid? ListingId, int Quantity, string? Color = null, Guid? ProductId = null);
 public record CreateOrderCommand(Guid AddressId, string Shipping, List<CreateOrderItem> Items) : IRequest<CreateOrderResult>;
 public record CreateOrderResult(string OrderNo);
 
 public class CreateOrderHandler(
     IOrderReadRepository orderRead, IOrderWriteRepository orderWrite, IAddressReadRepository addressRead,
-    IProductReadRepository productRead, INotificationWriteRepository notificationWrite, ICurrentUserService current,
+    IProductReadRepository productRead, IListingReadRepository listingRead, INotificationWriteRepository notificationWrite, ICurrentUserService current,
     ICartStore cartStore, IRealtimeNotifier realtime, ILogger<CreateOrderHandler> logger)
     : IRequestHandler<CreateOrderCommand, CreateOrderResult>
 {
@@ -34,9 +35,17 @@ public class CreateOrderHandler(
         var address = await addressRead.GetSingleAsync(a => a.Id == r.AddressId && a.UserId == userId, false, ct)
                       ?? throw new BusinessException("Teslimat adresi bulunamadı.");
 
-        var ids = r.Items.Select(i => i.ProductId).Distinct().ToList();
-        var products = await productRead.GetWhere(p => ids.Contains(p.Id))
-            .Include(p => p.Images).Include(p => p.Store).ToDictionaryAsync(p => p.Id, ct);
+        // yalnızca productId gelen satırlar -> ürünün öne çıkan teklifi
+        var productOnly = r.Items.Where(i => i.ListingId is null && i.ProductId is not null).Select(i => i.ProductId!.Value).Distinct().ToList();
+        var featured = productOnly.Count == 0 ? [] : (await productRead.GetWhere(p => productOnly.Contains(p.Id), false)
+                .Include(p => p.Listings).ThenInclude(l => l.Store).ToListAsync(ct))
+            .Where(p => p.Ranked().Count > 0).ToDictionary(p => p.Id, p => p.Ranked()[0].Id);
+        var lines = r.Items.Select(i => (ListingId: i.ListingId ?? (i.ProductId is { } pid && featured.TryGetValue(pid, out var lid) ? lid : Guid.Empty),
+            i.Quantity, i.Color)).ToList();
+
+        var ids = lines.Select(i => i.ListingId).Distinct().ToList();
+        var listings = await listingRead.GetWhere(l => ids.Contains(l.Id))
+            .Include(l => l.Product).ThenInclude(p => p.Images).Include(l => l.Store).ToDictionaryAsync(l => l.Id, ct);
 
         var order = new Order
         {
@@ -47,24 +56,29 @@ public class CreateOrderHandler(
         };
 
         // fiyat ve stok her zaman veritabanından; istemciden gelen fiyata güvenilmez
-        foreach (var line in r.Items.GroupBy(i => new { i.ProductId, i.Color }))
+        foreach (var line in lines.GroupBy(i => new { i.ListingId, i.Color }))
         {
-            if (!products.TryGetValue(line.Key.ProductId, out var p) || p.Status != ProductStatus.Published)
+            if (!listings.TryGetValue(line.Key.ListingId, out var l) || l.Status != ProductStatus.Published)
                 throw new BusinessException("Sepetinizdeki bir ürün artık satışta değil.");
 
             var qty = line.Sum(i => i.Quantity);
-            if (p.Stock < qty) throw new BusinessException($"'{p.Name}' için yeterli stok yok (kalan: {p.Stock}).");
-            p.Stock -= qty;   // Stock >= 0 check constraint'i eşzamanlı satışta eksiye düşmeyi engeller
+            // aynı teklif farklı renklerle birden çok satırda olabilir: kalan stok satır satır düşer
+            if (l.Stock < qty) throw new BusinessException($"'{l.Product.Name}' için yeterli stok yok (kalan: {l.Stock}).");
+            l.Stock -= qty;   // Stock >= 0 check constraint'i eşzamanlı satışta eksiye düşmeyi engeller
+
+            // her mağazanın kalemleri o mağazanın gönderimine (paketine) girer
+            var shipment = order.Shipments.FirstOrDefault(s => s.StoreId == l.StoreId);
+            if (shipment is null) order.Shipments.Add(shipment = new Shipment { StoreId = l.StoreId });
 
             order.Items.Add(new OrderItem
             {
-                ProductId = p.Id, StoreId = p.StoreId, ProductName = p.Name, ImageUrl = p.MainImage(),
-                Color = line.Key.Color, Quantity = qty, UnitPrice = p.Price
+                ListingId = l.Id, ProductId = l.ProductId, StoreId = l.StoreId, Shipment = shipment, ProductName = l.Product.Name,
+                ImageUrl = l.Product.MainImage(), Color = line.Key.Color, Quantity = qty, UnitPrice = l.Price
             });
         }
 
         var sameDay = string.Equals(r.Shipping, "sameDay", StringComparison.OrdinalIgnoreCase);
-        var allFree = order.Items.All(i => products[i.ProductId].FreeShipping);
+        var allFree = order.Items.All(i => listings[i.ListingId].FreeShipping);
         order.SubTotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
         order.ShippingFee = sameDay ? ShippingRules.SameDayFee : ShippingRules.StandardFeeFor(order.SubTotal, allFree);
         order.Total = order.SubTotal + order.ShippingFee - order.Discount;
@@ -75,7 +89,7 @@ public class CreateOrderHandler(
         order.Payment = new Payment { Amount = order.Total, Status = PaymentStatus.Pending };
 
         await orderWrite.AddAsync(order, ct);
-        await NotifySellersAsync(order, products.Values, ct);
+        await NotifySellersAsync(order, order.Items.Select(i => listings[i.ListingId]).Distinct().ToList(), ct);
         await orderWrite.SaveAsync(ct);
         logger.LogInformation("Sipariş oluşturuldu {OrderNo} {UserId} {Total} TL {ItemCount} kalem", order.OrderNo, userId, order.Total, order.Items.Count);
 
@@ -90,20 +104,20 @@ public class CreateOrderHandler(
         return new CreateOrderResult(order.OrderNo);
     }
 
-    private async Task NotifySellersAsync(Order order, IEnumerable<Product> products, CancellationToken ct)
+    private async Task NotifySellersAsync(Order order, List<Listing> sold, CancellationToken ct)
     {
-        foreach (var store in products.Select(p => p.Store).DistinctBy(s => s.Id))
+        foreach (var store in sold.Select(l => l.Store).DistinctBy(s => s.Id))
             await notificationWrite.AddAsync(new Notification
             {
                 UserId = store.OwnerId, Type = NotificationType.Order, Title = "Yeni sipariş",
                 Message = $"#{order.OrderNo} numaralı yeni bir sipariş aldınız.", Link = $"/seller/orders/{order.OrderNo}"
             }, ct);
 
-        foreach (var p in products.Where(p => p.Stock <= p.CriticalStockLevel))
+        foreach (var l in sold.Where(l => l.Stock <= l.CriticalStockLevel))
             await notificationWrite.AddAsync(new Notification
             {
-                UserId = p.Store.OwnerId, Type = NotificationType.Stock, Title = "Kritik stok",
-                Message = $"{p.Name} ürününde {p.Stock} adet kaldı.", Link = $"/seller/products/{p.Id}/edit"
+                UserId = l.Store.OwnerId, Type = NotificationType.Stock, Title = "Kritik stok",
+                Message = $"{l.Product.Name} ürününde {l.Stock} adet kaldı.", Link = $"/seller/products/{l.ProductId}/edit"
             }, ct);
     }
 
@@ -126,14 +140,18 @@ public class CancelOrderHandler(IOrderReadRepository read, IOrderWriteRepository
     public async Task Handle(CancelOrderCommand r, CancellationToken ct)
     {
         var order = await read.GetWhere(o => o.OrderNo == r.OrderNo && o.UserId == current.RequiredUserId)
-                        .Include(o => o.Items).ThenInclude(i => i.Product).Include(o => o.Payment)
+                        .Include(o => o.Items).ThenInclude(i => i.Listing).Include(o => o.Shipments).Include(o => o.Payment)
                         .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Sipariş bulunamadı.");
 
-        if (order.Status != OrderStatus.Preparing)
+        // tüm paketler henüz hazırlanıyorsa (hiçbiri kargoya verilmediyse) iptal edilebilir
+        var open = order.Shipments.Where(s => s.Status != OrderStatus.Cancelled).ToList();
+        if (open.Count == 0 || open.Any(s => s.Status != OrderStatus.Preparing))
             throw new BusinessException("Sadece hazırlanmakta olan siparişler iptal edilebilir.");
 
-        order.Status = OrderStatus.Cancelled;
-        foreach (var item in order.Items) item.Product.Stock += item.Quantity;    // stoğu geri ver
+        foreach (var s in open) s.Status = OrderStatus.Cancelled;
+        foreach (var item in order.Items.Where(i => open.Any(s => s.Id == i.ShipmentId)))
+            item.Listing.Stock += item.Quantity;    // stoğu satıcı teklifine geri ver
+        order.RefreshStatus();
         if (order.Payment is { Status: PaymentStatus.Paid }) order.Payment.Status = PaymentStatus.Refunded;
         order.TrackingEvents.Add(new TrackingEvent { Title = "Sipariş iptal edildi", Location = "AldinAldin", EventDate = DateTime.UtcNow });
 
@@ -155,29 +173,30 @@ public class UpdateOrderStatusHandler(
     public async Task Handle(UpdateOrderStatusCommand r, CancellationToken ct)
     {
         var store = await storeRead.GetByOwnerAsync(current.RequiredUserId, ct: ct);
-        var order = await read.GetWhere(o => o.OrderNo == r.OrderNo).Include(o => o.Items).ThenInclude(i => i.Product)
+        var order = await read.GetWhere(o => o.OrderNo == r.OrderNo)
+                        .Include(o => o.Items).ThenInclude(i => i.Listing).Include(o => o.Shipments)
                         .FirstOrDefaultAsync(ct) ?? throw new NotFoundException("Sipariş bulunamadı.");
-        if (order.Items.All(i => i.StoreId != store.Id)) throw new NotFoundException("Sipariş bulunamadı.");
+        // satıcı yalnızca kendi paketini yönetir; diğer satıcıların paketleri etkilenmez
+        var shipment = order.Shipments.FirstOrDefault(s => s.StoreId == store.Id)
+                       ?? throw new NotFoundException("Sipariş bulunamadı.");
 
         var status = EnumText.ToOrderStatus(r.Status);
-        if (order.Status is OrderStatus.Delivered or OrderStatus.Cancelled)
-            throw new BusinessException($"'{order.Status.ToText()}' durumundaki sipariş güncellenemez.");
-        if (status == OrderStatus.Shipped && string.IsNullOrWhiteSpace(r.TrackingNo ?? order.TrackingNo))
+        if (shipment.Status is OrderStatus.Delivered or OrderStatus.Cancelled)
+            throw new BusinessException($"'{shipment.Status.ToText()}' durumundaki sipariş güncellenemez.");
+        if (status == OrderStatus.Shipped && string.IsNullOrWhiteSpace(r.TrackingNo ?? shipment.TrackingNo))
             throw new BusinessException("Kargoya verilen sipariş için takip numarası zorunludur.");
 
         // zaten kargodaysa: sadece kargo bilgisi düzeltilir, yeni olay/bildirim oluşmaz
-        if (status == order.Status)
+        if (status == shipment.Status)
         {
             if (status != OrderStatus.Shipped || (r.CargoCompany is null && r.TrackingNo is null)) return;
-            order.CargoCompany = r.CargoCompany ?? order.CargoCompany;
-            order.TrackingNo = r.TrackingNo?.Trim() ?? order.TrackingNo;
+            shipment.CargoCompany = r.CargoCompany ?? shipment.CargoCompany;
+            shipment.TrackingNo = r.TrackingNo?.Trim() ?? shipment.TrackingNo;
             await write.SaveAsync(ct);
             return;
         }
 
-        // NOT: sipariş birden fazla mağazadan ürün içeriyorsa durum tüm sipariş için değişir.
-        // Çok satıcılı senaryoda ileride kalem (OrderItem) bazlı durum takibine geçilmeli.
-        order.Status = status;
+        shipment.Status = status;
         var (title, location) = status switch
         {
             OrderStatus.Shipped => ("Kargoya verildi", r.CargoCompany ?? store.City),
@@ -188,23 +207,30 @@ public class UpdateOrderStatusHandler(
 
         if (status == OrderStatus.Shipped)
         {
-            order.CargoCompany = r.CargoCompany ?? order.CargoCompany;
-            order.TrackingNo = r.TrackingNo?.Trim() ?? order.TrackingNo;
+            shipment.CargoCompany = r.CargoCompany ?? shipment.CargoCompany;
+            shipment.TrackingNo = r.TrackingNo?.Trim() ?? shipment.TrackingNo;
+            shipment.ShippedAt = DateTime.UtcNow;
         }
-        if (status == OrderStatus.Delivered) order.DeliveredAt = DateTime.UtcNow;
+        if (status == OrderStatus.Delivered) shipment.DeliveredAt = DateTime.UtcNow;
         if (status == OrderStatus.Cancelled)
-            foreach (var item in order.Items) item.Product.Stock += item.Quantity;
+            foreach (var item in order.Items.Where(i => i.ShipmentId == shipment.Id)) item.Listing.Stock += item.Quantity;
+        // NOT: ödeme entegrasyonunda satıcı iptalinde yalnızca bu paketin tutarı iade edilmeli
 
-        order.TrackingEvents.Add(new TrackingEvent { Title = title, Location = location, EventDate = DateTime.UtcNow });
+        order.RefreshStatus();
+        order.TrackingEvents.Add(new TrackingEvent { Shipment = shipment, Title = title, Location = location, EventDate = DateTime.UtcNow });
+        var multi = order.Shipments.Count > 1;
         await notificationWrite.AddAsync(new Notification
         {
             UserId = order.UserId, Type = NotificationType.Order, Title = "Sipariş durumu güncellendi",
-            Message = $"#{order.OrderNo} numaralı siparişiniz: {status.ToText()}", Link = $"/account/orders/{order.OrderNo}"
+            Message = multi
+                ? $"#{order.OrderNo} siparişinizdeki {store.Name} paketi: {status.ToText()}"
+                : $"#{order.OrderNo} numaralı siparişiniz: {status.ToText()}",
+            Link = $"/account/orders/{order.OrderNo}"
         }, ct);
 
         await write.SaveAsync(ct);
         logger.LogInformation("Sipariş durumu değişti {OrderNo} -> {Status} (mağaza {StoreId})", order.OrderNo, status.ToText(), store.Id);
         // alıcının açık sipariş / kargo takip ekranı kendini yeniler
-        await realtime.OrderUpdatedAsync(order.UserId, order.OrderNo, status.ToText(), ct);
+        await realtime.OrderUpdatedAsync(order.UserId, order.OrderNo, order.Status.ToText(), ct);
     }
 }
