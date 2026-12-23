@@ -96,14 +96,14 @@ public class CreateOrderHandler(
             await notificationWrite.AddAsync(new Notification
             {
                 UserId = store.OwnerId, Type = NotificationType.Order, Title = "Yeni sipariş",
-                Message = $"#{order.OrderNo} numaralı yeni bir sipariş aldınız.", Link = $"/admin/orders/{order.OrderNo}"
+                Message = $"#{order.OrderNo} numaralı yeni bir sipariş aldınız.", Link = $"/seller/orders/{order.OrderNo}"
             }, ct);
 
         foreach (var p in products.Where(p => p.Stock <= p.CriticalStockLevel))
             await notificationWrite.AddAsync(new Notification
             {
                 UserId = p.Store.OwnerId, Type = NotificationType.Stock, Title = "Kritik stok",
-                Message = $"{p.Name} ürününde {p.Stock} adet kaldı.", Link = $"/admin/products/{p.Id}"
+                Message = $"{p.Name} ürününde {p.Stock} adet kaldı.", Link = $"/seller/products/{p.Id}/edit"
             }, ct);
     }
 
@@ -162,7 +162,18 @@ public class UpdateOrderStatusHandler(
         var status = EnumText.ToOrderStatus(r.Status);
         if (order.Status is OrderStatus.Delivered or OrderStatus.Cancelled)
             throw new BusinessException($"'{order.Status.ToText()}' durumundaki sipariş güncellenemez.");
-        if (status == order.Status) return;
+        if (status == OrderStatus.Shipped && string.IsNullOrWhiteSpace(r.TrackingNo ?? order.TrackingNo))
+            throw new BusinessException("Kargoya verilen sipariş için takip numarası zorunludur.");
+
+        // zaten kargodaysa: sadece kargo bilgisi düzeltilir, yeni olay/bildirim oluşmaz
+        if (status == order.Status)
+        {
+            if (status != OrderStatus.Shipped || (r.CargoCompany is null && r.TrackingNo is null)) return;
+            order.CargoCompany = r.CargoCompany ?? order.CargoCompany;
+            order.TrackingNo = r.TrackingNo?.Trim() ?? order.TrackingNo;
+            await write.SaveAsync(ct);
+            return;
+        }
 
         // NOT: sipariş birden fazla mağazadan ürün içeriyorsa durum tüm sipariş için değişir.
         // Çok satıcılı senaryoda ileride kalem (OrderItem) bazlı durum takibine geçilmeli.
@@ -178,7 +189,7 @@ public class UpdateOrderStatusHandler(
         if (status == OrderStatus.Shipped)
         {
             order.CargoCompany = r.CargoCompany ?? order.CargoCompany;
-            order.TrackingNo = r.TrackingNo ?? order.TrackingNo;
+            order.TrackingNo = r.TrackingNo?.Trim() ?? order.TrackingNo;
         }
         if (status == OrderStatus.Delivered) order.DeliveredAt = DateTime.UtcNow;
         if (status == OrderStatus.Cancelled)

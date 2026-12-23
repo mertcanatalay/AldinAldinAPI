@@ -26,6 +26,10 @@ public class ProductsController(IMediator mediator) : ControllerBase
     public Task<List<ReviewDto>> GetReviews(Guid id) => mediator.Send(new GetProductReviewsQuery(id));
 
     [Authorize(Roles = Roles.Buyer)]
+    [HttpGet("{id:guid}/reviews/eligibility")]
+    public Task<ReviewEligibilityDto> ReviewEligibility(Guid id) => mediator.Send(new GetReviewEligibilityQuery(id));
+
+    [Authorize(Roles = Roles.Buyer)]
     [HttpPost("{id:guid}/reviews")]
     public Task<ReviewDto> CreateReview(Guid id, CreateReviewCommand command) =>
         mediator.Send(command with { ProductId = id });

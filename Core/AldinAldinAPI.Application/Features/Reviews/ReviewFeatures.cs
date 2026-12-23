@@ -22,6 +22,29 @@ public class GetProductReviewsHandler(IReviewReadRepository read) : IRequestHand
         .Select(x => x.ToDto()).ToList();
 }
 
+// ---- GET /products/{id}/reviews/eligibility  (alıcı bu ürüne yorum yazabilir mi; yazamıyorsa neden)
+public record ReviewEligibilityDto(bool CanReview, string? Reason);
+
+public record GetReviewEligibilityQuery(Guid ProductId) : IRequest<ReviewEligibilityDto>;
+
+public class GetReviewEligibilityHandler(
+    IReviewReadRepository reviewRead, IOrderItemReadRepository orderItemRead, ICurrentUserService current)
+    : IRequestHandler<GetReviewEligibilityQuery, ReviewEligibilityDto>
+{
+    public async Task<ReviewEligibilityDto> Handle(GetReviewEligibilityQuery r, CancellationToken ct)
+    {
+        var userId = current.RequiredUserId;
+        if (await reviewRead.AnyAsync(x => x.ProductId == r.ProductId && x.UserId == userId, ct))
+            return new(false, "Bu ürünü zaten değerlendirdiniz.");
+
+        var delivered = await orderItemRead.GetSingleAsync(i => i.ProductId == r.ProductId
+            && i.Order.UserId == userId && i.Order.Status == OrderStatus.Delivered, false, ct);
+        return delivered is null
+            ? new(false, "Ürünü teslim aldıktan sonra değerlendirebilirsiniz.")
+            : new(true, null);
+    }
+}
+
 // ---- POST /products/{id}/reviews  (sadece ürünü teslim almış alıcı, ürün başına 1 yorum)
 public record CreateReviewCommand(int Rating, string Comment) : IRequest<ReviewDto>
 {
@@ -64,7 +87,7 @@ public class CreateReviewHandler(
         {
             UserId = product.Store.OwnerId, Type = NotificationType.Review,
             Title = "Yeni değerlendirme", Message = $"{product.Name} için {r.Rating} yıldızlı yeni bir yorum var.",
-            Link = "/admin/reviews"
+            Link = "/seller/reviews"
         }, ct);
 
         await reviewWrite.SaveAsync(ct);

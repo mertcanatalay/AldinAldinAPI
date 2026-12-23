@@ -57,7 +57,7 @@ public class CreateReturnHandler(
         await notificationWrite.AddAsync(new Notification
         {
             UserId = item.Store.OwnerId, Type = NotificationType.Return, Title = "Yeni iade talebi",
-            Message = $"#{item.Order.OrderNo} siparişindeki {item.ProductName} için iade talebi var.", Link = "/admin/returns"
+            Message = $"#{item.Order.OrderNo} siparişindeki {item.ProductName} için iade talebi var.", Link = "/seller/returns"
         }, ct);
         await write.SaveAsync(ct);
 

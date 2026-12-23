@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AldinAldinAPI.Api.Controllers;
 
-// Satıcı paneli (UI: /admin sayfaları)
+// Satıcı paneli (UI: /seller sayfaları)
 [ApiController]
 [Authorize(Roles = Roles.Seller)]
 [Route("api/seller")]
@@ -40,6 +40,10 @@ public class SellerController(IMediator mediator) : ControllerBase
     // ---- siparişler
     [HttpGet("orders")]
     public Task<List<OrderDto>> Orders() => mediator.Send(new GetSellerOrdersQuery());
+
+    // siparişte satıcının ürünü yoksa 404 döner; yanıtta sadece satıcının kalemleri bulunur
+    [HttpGet("orders/{orderNo}")]
+    public Task<OrderDto> Order(string orderNo) => mediator.Send(new GetOrderByNoQuery(orderNo));
 
     [HttpPatch("orders/{orderNo}")]
     public async Task<IActionResult> UpdateOrderStatus(string orderNo, UpdateOrderStatusCommand command)
