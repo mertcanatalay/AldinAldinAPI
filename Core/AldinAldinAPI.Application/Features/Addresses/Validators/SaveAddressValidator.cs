@@ -3,7 +3,7 @@ using AldinAldinAPI.Application.Features.Addresses.Commands;
 using AldinAldinAPI.Application.Repositories;
 using FluentValidation;
 
-namespace AldinAldinAPI.Application.Features.Addresses;
+namespace AldinAldinAPI.Application.Features.Addresses.Validators;
 
 public class SaveAddressValidator : AbstractValidator<SaveAddressCommand>
 {

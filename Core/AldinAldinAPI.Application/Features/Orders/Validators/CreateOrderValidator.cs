@@ -2,7 +2,7 @@ using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Features.Orders.Commands;
 using FluentValidation;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Validators;
 
 public class CreateOrderValidator : AbstractValidator<CreateOrderCommand>
 {
@@ -17,20 +17,5 @@ public class CreateOrderValidator : AbstractValidator<CreateOrderCommand>
             i.RuleFor(x => x.Quantity).InclusiveBetween(1, 99).WithMessage("Adet 1 ile 99 arasında olmalıdır.");
             i.RuleFor(x => x.Color).MaximumLength(50);
         });
-    }
-}
-
-public class CancelOrderValidator : AbstractValidator<CancelOrderCommand>
-{
-    public CancelOrderValidator() => RuleFor(x => x.OrderNo).NotEmpty().MaximumLength(30);
-}
-
-public class UpdateOrderStatusValidator : AbstractValidator<UpdateOrderStatusCommand>
-{
-    public UpdateOrderStatusValidator()
-    {
-        RuleFor(x => x.Status).Must(EnumText.IsOrderStatus).WithMessage("Geçersiz sipariş durumu.");
-        RuleFor(x => x.CargoCompany).MaximumLength(50);
-        RuleFor(x => x.TrackingNo).MaximumLength(50);
     }
 }

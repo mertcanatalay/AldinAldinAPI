@@ -2,7 +2,7 @@ using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Features.Users.Commands;
 using FluentValidation;
 
-namespace AldinAldinAPI.Application.Features.Users;
+namespace AldinAldinAPI.Application.Features.Users.Validators;
 
 // Null gelen alanlar değiştirilmez; gönderilenler boş olamaz
 public class UpdateMeValidator : AbstractValidator<UpdateMeCommand>

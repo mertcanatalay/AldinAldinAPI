@@ -2,7 +2,7 @@ using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Features.Cards.Commands;
 using FluentValidation;
 
-namespace AldinAldinAPI.Application.Features.Cards;
+namespace AldinAldinAPI.Application.Features.Cards.Validators;
 
 public class AddCardValidator : AbstractValidator<AddCardCommand>
 {

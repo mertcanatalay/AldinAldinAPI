@@ -1,19 +1,9 @@
 using AldinAldinAPI.Application.Common;
+using AldinAldinAPI.Application.Features.Auth.Commands;
 using AldinAldinAPI.Application.Repositories;
 using FluentValidation;
 
-using AldinAldinAPI.Application.Features.Auth.Commands;
-
-namespace AldinAldinAPI.Application.Features.Auth;
-
-public class LoginValidator : AbstractValidator<LoginCommand>
-{
-    public LoginValidator()
-    {
-        RuleFor(x => x.Email).ValidEmail();
-        RuleFor(x => x.Password).NotEmpty().WithMessage("Şifre zorunludur.");
-    }
-}
+namespace AldinAldinAPI.Application.Features.Auth.Validators;
 
 public class RegisterValidator : AbstractValidator<RegisterCommand>
 {
@@ -51,34 +41,5 @@ public class RegisterValidator : AbstractValidator<RegisterCommand>
             RuleFor(x => x.Iban).TurkishIban();
             RuleFor(x => x.AccountHolder).MaximumLength(200);
         });
-    }
-}
-
-public class RefreshTokenValidator : AbstractValidator<RefreshTokenCommand>
-{
-    public RefreshTokenValidator() => RuleFor(x => x.RefreshToken).NotEmpty();
-}
-
-public class ForgotPasswordValidator : AbstractValidator<ForgotPasswordCommand>
-{
-    public ForgotPasswordValidator() => RuleFor(x => x.Email).ValidEmail();
-}
-
-public class VerifyResetCodeValidator : AbstractValidator<VerifyResetCodeCommand>
-{
-    public VerifyResetCodeValidator()
-    {
-        RuleFor(x => x.Email).ValidEmail();
-        RuleFor(x => x.Code).NotEmpty().WithMessage("Doğrulama kodu zorunludur.").MaximumLength(20);
-    }
-}
-
-public class ResetPasswordValidator : AbstractValidator<ResetPasswordCommand>
-{
-    public ResetPasswordValidator()
-    {
-        RuleFor(x => x.Email).ValidEmail();
-        RuleFor(x => x.Code).NotEmpty().WithMessage("Doğrulama kodu zorunludur.").MaximumLength(20);
-        RuleFor(x => x.Password).StrongPassword();
     }
 }
