@@ -1,3 +1,4 @@
+using AldinAldinAPI.Application.Abstractions.Storage;
 using AldinAldinAPI.Application.Common;
 using FluentValidation;
 
@@ -7,7 +8,7 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
 {
     private static readonly string[] Statuses = ["Taslak", "Yayında", "Arşivlendi", "Kritik Stok", "Tükeniyor"];
 
-    public SaveProductValidator()
+    public SaveProductValidator(IFileStorage storage)
     {
         RuleFor(x => x.Name).NotEmpty().WithMessage("Ürün adı zorunludur.").MaximumLength(200);
         RuleFor(x => x.Sku).NotEmpty().WithMessage("Stok kodu (SKU) zorunludur.").MaximumLength(50);
@@ -19,9 +20,9 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
         RuleFor(x => x.OldPrice).GreaterThan(x => x.Price).WithMessage("Eski fiyat, satış fiyatından büyük olmalıdır.")
             .When(x => x.OldPrice is not null);
         RuleFor(x => x.Stock).GreaterThanOrEqualTo(0).WithMessage("Stok negatif olamaz.");
-        // Görsel ya /api/files ile yüklenmiş olmalı ya da UI'daki hazır görsellerden biri (/images/...)
+        // Görsel ya POST /files ile bizim depoya yüklenmiş olmalı ya da UI'daki hazır görsellerden biri (/images/...)
         RuleFor(x => x.Image).MaximumLength(500)
-            .Must(i => string.IsNullOrWhiteSpace(i) || i.StartsWith(FileUrls.Prefix + "products/") || i.StartsWith("/images/"))
+            .Must(i => string.IsNullOrWhiteSpace(i) || storage.IsOwnUrl(i, "products") || i.StartsWith("/images/"))
             .WithMessage("Ürün görseli önce yüklenmelidir.");
         RuleFor(x => x.Status).Must(s => s is null || Statuses.Contains(s)).WithMessage("Geçersiz ürün durumu.");
 

@@ -17,8 +17,13 @@ public static class ServiceRegistration
         services.AddScoped<ITokenHandler, TokenHandler>();
         services.AddScoped<IMailService, LogMailService>();
 
+        // Görsel deposu "Storage:Provider" ile seçilir: Cloudinary (varsayılan) | Sftp (korunuyor, tekrar açılabilir)
+        services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));
         services.Configure<SftpOptions>(configuration.GetSection(SftpOptions.SectionName));
-        services.AddSingleton<IFileStorage, SftpFileStorage>();
+        if (StorageProviders.Is(configuration[StorageProviders.ConfigKey], StorageProviders.Sftp))
+            services.AddSingleton<IFileStorage, SftpFileStorage>();
+        else
+            services.AddSingleton<IFileStorage, CloudinaryFileStorage>();
         return services;
     }
 }

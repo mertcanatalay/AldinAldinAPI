@@ -6,12 +6,30 @@ using Renci.SshNet.Common;
 
 namespace AldinAldinAPI.Infrastructure.Services.Storage;
 
+// "Storage:Provider": "Sftp" iken kullanılır. Dosyalar API üzerinden sunulur: /api/files/products/2026/12/<guid>.jpg
 // SftpClient thread-safe değil: her işlem kendi bağlantısını açar (fotoğraf trafiği için yeterli).
-public class SftpFileStorage(IOptions<SftpOptions> options, ILogger<SftpFileStorage> logger) : IFileStorage
+public class SftpFileStorage(IOptions<SftpOptions> options, ILogger<SftpFileStorage> logger) : IFileStorage, IReadableFileStorage
 {
+    /// Veritabanındaki URL'in öneki (FilesController: GET api/files/{**path})
+    public const string UrlPrefix = "/api/files/";
+
     private readonly SftpOptions _o = options.Value;
 
-    public async Task UploadAsync(string path, Stream content, CancellationToken ct = default)
+    public async Task<string> UploadAsync(string folder, string extension, Stream content, CancellationToken ct = default)
+    {
+        var now = DateTime.UtcNow;
+        var path = $"{folder}/{now:yyyy}/{now:MM}/{Guid.CreateVersion7():N}{extension}";
+        await UploadToPathAsync(path, content, ct);
+        return UrlPrefix + path;
+    }
+
+    public bool IsOwnUrl(string? url, string? folder = null) =>
+        url is not null && url.StartsWith(UrlPrefix + (folder is null ? "" : folder + "/"), StringComparison.OrdinalIgnoreCase);
+
+    public Task DeleteAsync(string url, CancellationToken ct = default) =>
+        IsOwnUrl(url) ? DeletePathAsync(url[UrlPrefix.Length..], ct) : Task.CompletedTask;
+
+    private async Task UploadToPathAsync(string path, Stream content, CancellationToken ct)
     {
         using var client = await ConnectAsync(ct);
         var full = FullPath(path);
@@ -32,7 +50,7 @@ public class SftpFileStorage(IOptions<SftpOptions> options, ILogger<SftpFileStor
         return buffer;
     }
 
-    public async Task DeleteAsync(string path, CancellationToken ct = default)
+    private async Task DeletePathAsync(string path, CancellationToken ct)
     {
         try
         {

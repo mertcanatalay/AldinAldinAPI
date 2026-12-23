@@ -87,7 +87,7 @@ public class SaveProductHandler(
         {
             foreach (var old in product.Images.ToList())
             {
-                if (FileUrls.ToStoragePath(old.Url) is { } path) replacedFiles.Add(path);
+                if (storage.IsOwnUrl(old.Url)) replacedFiles.Add(old.Url);
                 product.Images.Remove(old);
             }
             product.Images.Add(new ProductImage { Url = image, IsMain = true });
@@ -105,7 +105,7 @@ public class SaveProductHandler(
         await productWrite.SaveAsync(ct);
 
         // eski görsel SFTP'den kaldırılır (kayıt başarılı olduktan sonra)
-        foreach (var path in replacedFiles) await storage.DeleteAsync(path, ct);
+        foreach (var url in replacedFiles) await storage.DeleteAsync(url, ct);
         return product.ToDto();
     }
 }

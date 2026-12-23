@@ -88,12 +88,13 @@ public class UpdateMyStoreLogoHandler(
     public async Task<SellerStoreDto> Handle(UpdateMyStoreLogoCommand r, CancellationToken ct)
     {
         var store = await read.GetByOwnerAsync(current.RequiredUserId, tracking: true, ct: ct);
-        var oldPath = FileUrls.ToStoragePath(store.LogoUrl);
+        var oldUrl = store.LogoUrl;
         store.LogoUrl = string.IsNullOrWhiteSpace(r.LogoUrl) ? null : r.LogoUrl.Trim();
         await write.SaveAsync(ct);
 
-        if (oldPath is not null && oldPath != FileUrls.ToStoragePath(store.LogoUrl))
-            await storage.DeleteAsync(oldPath, ct);
+        // eski logo kaydedildikten sonra depodan silinir (başka depoya / hazır görsele aitse dokunulmaz)
+        if (oldUrl is not null && oldUrl != store.LogoUrl && storage.IsOwnUrl(oldUrl))
+            await storage.DeleteAsync(oldUrl, ct);
 
         var count = await productRead.GetWhere(p => p.StoreId == store.Id, false).CountAsync(ct);
         return store.ToOwnerDto(count);
