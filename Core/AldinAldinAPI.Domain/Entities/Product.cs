@@ -13,6 +13,8 @@ public class Product : BaseEntity
     public string Slug { get; set; } = null!;
     /// Barkod / GTIN: satıcıların aynı ürünü katalogda bulmasını sağlayan eşleştirme anahtarı
     public string? Barcode { get; set; }
+    /// Üretici/distribütör garantisi (ay). null = garanti bilgisi yok (ürün sayfasında rozet gösterilmez)
+    public int? WarrantyMonths { get; set; }
     public string Description { get; set; } = null!;
 
     // denormalize – listelemede hızlı okuma için (tüm satıcıların müşterilerinin yorumları)

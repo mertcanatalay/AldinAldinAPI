@@ -36,7 +36,8 @@ public static class Mappings
             p.Category.Parent is null ? null : p.Category.Name,
             p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.Url).ToList(),
             l?.Id, p.Barcode, offers.Count, offers.Select(o => o.ToOfferDto()).ToList(),
-            viewerStoreId is null ? null : p.OwnerStoreId == viewerStoreId);
+            viewerStoreId is null ? null : p.OwnerStoreId == viewerStoreId,
+            p.WarrantyMonths);
     }
 
     // Include: Store

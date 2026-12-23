@@ -15,7 +15,12 @@ public static class ServiceRegistration
     {
         services.Configure<TokenOptions>(configuration.GetSection(TokenOptions.SectionName));
         services.AddScoped<ITokenHandler, TokenHandler>();
-        services.AddScoped<IMailService, LogMailService>();
+        // E-posta "Mail:Provider" ile seçilir: Log (varsayılan, geliştirme) | Smtp
+        services.Configure<MailOptions>(configuration.GetSection(MailOptions.SectionName));
+        if (MailProviders.Is(configuration[$"{MailOptions.SectionName}:Provider"], MailProviders.Smtp))
+            services.AddScoped<IMailService, SmtpMailService>();
+        else
+            services.AddScoped<IMailService, LogMailService>();
 
         // Görsel deposu "Storage:Provider" ile seçilir: Cloudinary (varsayılan) | Sftp (korunuyor, tekrar açılabilir)
         services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));

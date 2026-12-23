@@ -19,7 +19,8 @@ public record ProductDto(
     decimal Rating, int ReviewCount, string Image, int Stock, string Status, bool FreeShipping, bool ShipsToday,
     string Description, Guid SellerId, string SellerName, List<ColorDto> Colors, List<SpecDto> Specs,
     string? SubCategory, List<string> Images,
-    Guid? ListingId, string? Barcode, int OfferCount, List<OfferDto> Offers, bool? CanEditCatalog = null);
+    Guid? ListingId, string? Barcode, int OfferCount, List<OfferDto> Offers, bool? CanEditCatalog = null,
+    int? WarrantyMonths = null);
 
 /// Bir satıcının ürün için teklifi (ürün detayındaki "Diğer satıcılar")
 public record OfferDto(

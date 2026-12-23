@@ -25,7 +25,7 @@ public record NewProductImage(Stream Content, long Length);
 public record SaveProductCommand(
     string Name, string Sku, string Brand, string Category, string? SubCategory, string Description, decimal Price, decimal? OldPrice,
     int Stock, List<string>? Images, string? Status, bool FreeShipping, bool ShipsToday,
-    List<ColorDto>? Colors, List<SpecDto>? Specs, string? Barcode = null) : IRequest<ProductDto>
+    List<ColorDto>? Colors, List<SpecDto>? Specs, string? Barcode = null, int? WarrantyMonths = null) : IRequest<ProductDto>
 {
     public const int MaxImages = 3;
     public const string NewImagePrefix = "new:";
@@ -112,6 +112,7 @@ public class SaveProductHandler(
 
         product.Name = r.Name.Trim();
         product.Barcode = barcode;
+        product.WarrantyMonths = r.WarrantyMonths is > 0 ? r.WarrantyMonths : null;
         product.Description = r.Description;
         product.Category = category;
         product.Brand = brand;

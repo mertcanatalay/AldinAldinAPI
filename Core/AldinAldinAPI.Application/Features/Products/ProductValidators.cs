@@ -14,6 +14,8 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
         RuleFor(x => x.Sku).NotEmpty().WithMessage("Stok kodu (SKU) zorunludur.").MaximumLength(50);
         RuleFor(x => x.Barcode).Matches("^[0-9A-Za-z-]{6,50}$").WithMessage("Barkod 6-50 karakter olmalı (rakam, harf, tire).")
             .When(x => !string.IsNullOrWhiteSpace(x.Barcode));
+        RuleFor(x => x.WarrantyMonths).InclusiveBetween(0, 120).WithMessage("Garanti süresi 0-120 ay arasında olmalı.")
+            .When(x => x.WarrantyMonths is not null);
         RuleFor(x => x.Brand).NotEmpty().WithMessage("Marka zorunludur.").MaximumLength(100);
         RuleFor(x => x.Category).NotEmpty().WithMessage("Kategori zorunludur.");
         RuleFor(x => x.SubCategory).NotEmpty().WithMessage("Alt kategori zorunludur.");

@@ -23,7 +23,7 @@ public class ForgotPasswordHandler(UserManager<User> userManager, IMailService m
         var clientUrl = (config["Client:Url"] ?? "http://localhost:5173").TrimEnd('/');
         var link = $"{clientUrl}/reset-password?email={Uri.EscapeDataString(user.Email!)}&code={Uri.EscapeDataString(code)}";
         await mail.SendAsync(user.Email!, "AldinAldin şifre sıfırlama kodu",
-            $"<p>Merhaba {user.FirstName},</p><p>Şifre sıfırlama kodunuz: <b>{code}</b></p>" +
+            $"<p>Merhaba {System.Net.WebUtility.HtmlEncode(user.FirstName)},</p><p>Şifre sıfırlama kodunuz: <b>{code}</b></p>" +
             $"<p>Ya da <a href='{link}'>buraya tıklayarak</a> yeni şifrenizi belirleyin.</p>" +
             "<p>Bu isteği siz yapmadıysanız bu e-postayı dikkate almayın.</p>", ct);
     }

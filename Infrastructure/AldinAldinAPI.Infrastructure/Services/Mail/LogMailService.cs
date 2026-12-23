@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 namespace AldinAldinAPI.Infrastructure.Services.Mail;
 
 // Geliştirme için: e-postayı göndermek yerine log'a yazar (şifre sıfırlama kodunu konsolda görürsün).
-// Canlıya çıkmadan önce SMTP / SendGrid / Amazon SES gibi gerçek bir sağlayıcıyla değiştirilmeli.
+// Gerçek gönderim için appsettings'te "Mail:Provider": "Smtp" (bkz. SmtpMailService).
 public class LogMailService(ILogger<LogMailService> logger) : IMailService
 {
     public Task SendAsync(string to, string subject, string htmlBody, CancellationToken ct = default)
