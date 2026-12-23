@@ -13,7 +13,7 @@ public record ProductDto(
     Guid Id, string Name, string Brand, string Sku, string Category, decimal Price, decimal? OldPrice,
     decimal Rating, int ReviewCount, string Image, int Stock, string Status, bool FreeShipping, bool ShipsToday,
     string Description, Guid SellerId, string SellerName, List<ColorDto> Colors, List<SpecDto> Specs,
-    string? SubCategory);
+    string? SubCategory, List<string> Images);
 
 public record CategoryDto(Guid Id, string Name, string Slug, Guid? ParentId);
 

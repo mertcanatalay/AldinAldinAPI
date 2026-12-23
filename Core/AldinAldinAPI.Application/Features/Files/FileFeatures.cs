@@ -1,5 +1,6 @@
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Abstractions.Storage;
+using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.Exceptions;
 using FluentValidation;
 using MediatR;
@@ -13,7 +14,7 @@ public record UploadImageCommand(Stream Content, long Length, string Folder) : I
 
 public static class ImageRules
 {
-    public const long MaxBytes = 5 * 1024 * 1024;   // 5 MB
+    public const long MaxBytes = ImageFiles.MaxBytes;
     public static readonly string[] Folders = ["products", "stores"];
 }
 
@@ -33,30 +34,8 @@ public class UploadImageHandler(IFileStorage storage, ICurrentUserService curren
     {
         _ = current.RequiredUserId;
 
-        // Uzantıya / Content-Type'a güvenme: dosyanın ilk byte'larından türü belirle
-        var header = new byte[12];
-        var read = await r.Content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, ct);
-        var ext = DetectImage(header.AsSpan(0, read))
-                  ?? throw new BusinessException("Sadece JPG, PNG veya WEBP fotoğraf yükleyebilirsiniz.");
-
-        var content = r.Content.CanSeek ? r.Content : await CopyAsync(r.Content, header, read, ct);
-        if (content.CanSeek) content.Position = 0;
-
+        var (content, ext) = await ImageFiles.PrepareAsync(r.Content, ct);
         return new UploadResult(await storage.UploadAsync(r.Folder, ext, content, ct));
-    }
-
-    private static string? DetectImage(ReadOnlySpan<byte> h) =>
-        h.Length >= 3 && h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF ? ".jpg"
-        : h.Length >= 8 && h[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }) ? ".png"
-        : h.Length >= 12 && h[..4].SequenceEqual("RIFF"u8) && h[8..12].SequenceEqual("WEBP"u8) ? ".webp"
-        : null;
-
-    private static async Task<Stream> CopyAsync(Stream source, byte[] header, int read, CancellationToken ct)
-    {
-        var ms = new MemoryStream();
-        ms.Write(header, 0, read);
-        await source.CopyToAsync(ms, ct);
-        return ms;
     }
 }
 

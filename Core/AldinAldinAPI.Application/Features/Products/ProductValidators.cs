@@ -20,10 +20,20 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
         RuleFor(x => x.OldPrice).GreaterThan(x => x.Price).WithMessage("Eski fiyat, satış fiyatından büyük olmalıdır.")
             .When(x => x.OldPrice is not null);
         RuleFor(x => x.Stock).GreaterThanOrEqualTo(0).WithMessage("Stok negatif olamaz.");
-        // Görsel ya POST /files ile bizim depoya yüklenmiş olmalı ya da UI'daki hazır görsellerden biri (/images/...)
-        RuleFor(x => x.Image).MaximumLength(500)
-            .Must(i => string.IsNullOrWhiteSpace(i) || storage.IsOwnUrl(i, "products") || i.StartsWith("/images/"))
-            .WithMessage("Ürün görseli önce yüklenmelidir.");
+        // En fazla 3 görsel; her biri ya bu istekle gelen dosya ("new:i") ya da ürünün mevcut / hazır görseli
+        RuleFor(x => x.Images)
+            .Must(i => i is null || i.Count <= SaveProductCommand.MaxImages)
+            .WithMessage($"En fazla {SaveProductCommand.MaxImages} görsel ekleyebilirsiniz.")
+            .Must(i => i is null || i.Distinct().Count() == i.Count).WithMessage("Aynı görsel birden fazla eklenemez.");
+        RuleForEach(x => x.Images)
+            .Must((cmd, entry) => IsNewImageRef(cmd, entry) || storage.IsOwnUrl(entry, "products") || entry.StartsWith("/images/"))
+            .WithMessage("Geçersiz ürün görseli.");
+        RuleFor(x => x.NewImages)
+            .Must((cmd, files) => files.Count == (cmd.Images ?? []).Count(e => e.StartsWith(SaveProductCommand.NewImagePrefix)))
+            .WithMessage("Gönderilen fotoğraflar görsel listesiyle eşleşmiyor.");
+        RuleForEach(x => x.NewImages).ChildRules(f =>
+            f.RuleFor(x => x.Length).GreaterThan(0).WithMessage("Fotoğraf boş.")
+                .LessThanOrEqualTo(ImageFiles.MaxBytes).WithMessage("Her fotoğraf en fazla 5 MB olabilir."));
         RuleFor(x => x.Status).Must(s => s is null || Statuses.Contains(s)).WithMessage("Geçersiz ürün durumu.");
 
         RuleForEach(x => x.Colors).ChildRules(c =>
@@ -37,4 +47,8 @@ public class SaveProductValidator : AbstractValidator<SaveProductCommand>
             s.RuleFor(x => x.Value).NotEmpty().WithMessage("Özellik değeri zorunludur.").MaximumLength(500);
         });
     }
+
+    private static bool IsNewImageRef(SaveProductCommand cmd, string entry) =>
+        entry.StartsWith(SaveProductCommand.NewImagePrefix)
+        && int.TryParse(entry[SaveProductCommand.NewImagePrefix.Length..], out var i) && i >= 0 && i < cmd.NewImages.Count;
 }

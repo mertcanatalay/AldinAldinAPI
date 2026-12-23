@@ -26,7 +26,8 @@ public static class Mappings
         p.StoreId, p.Store.Name,
         p.Colors.Select(c => new ColorDto(c.Name, c.Hex)).ToList(),
         p.Specifications.OrderBy(s => s.DisplayOrder).Select(s => new SpecDto(s.Label, s.Value)).ToList(),
-        p.Category.Parent is null ? null : p.Category.Name);
+        p.Category.Parent is null ? null : p.Category.Name,
+        p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.Url).ToList());
 
     public static CategoryDto ToDto(this Category c) => new(c.Id, c.Name, c.Slug, c.ParentId);
     public static BrandDto ToDto(this Brand b) => new(b.Id, b.Name, b.Slug);

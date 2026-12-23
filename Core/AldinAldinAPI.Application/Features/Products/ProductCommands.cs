@@ -12,13 +12,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AldinAldinAPI.Application.Features.Products;
 
-// ---- POST /products  &  PUT /products/{id}   (UI ProductFormPage payload'ı)
+/// Ürünle birlikte gelen yeni fotoğraf (multipart dosyası)
+public record NewProductImage(Stream Content, long Length);
+
+// ---- POST /products  &  PUT /products/{id}   multipart: data (bu komutun JSON'ı) + files (yeni fotoğraflar)
+// Images: sıralı görsel listesi, ilki kapak. Her eleman ya mevcut görselin URL'i ya da "new:{i}" (files[i]).
+// Görseller yalnızca ürün bilgileri doğrulandıktan sonra depoya yüklenir; kayıt başarısız olursa geri silinir.
 public record SaveProductCommand(
     string Name, string Sku, string Brand, string Category, string? SubCategory, string Description, decimal Price, decimal? OldPrice,
-    int Stock, string? Image, string? Status, bool FreeShipping, bool ShipsToday,
+    int Stock, List<string>? Images, string? Status, bool FreeShipping, bool ShipsToday,
     List<ColorDto>? Colors, List<SpecDto>? Specs) : IRequest<ProductDto>
 {
+    public const int MaxImages = 3;
+    public const string NewImagePrefix = "new:";
+
     public Guid? Id { get; init; }      // null -> yeni ürün
+    [System.Text.Json.Serialization.JsonIgnore]
+    public List<NewProductImage> NewImages { get; init; } = [];
 }
 
 public class SaveProductHandler(
@@ -80,18 +90,33 @@ public class SaveProductHandler(
         product.Brand = brand;
         product.Store = store;
 
-        // görsel değiştiyse ana görseli yenile
-        var image = string.IsNullOrWhiteSpace(r.Image) ? Mappings.DefaultImage : r.Image.Trim();
-        var replacedFiles = new List<string>();
-        if (product.Images.FirstOrDefault(i => i.IsMain)?.Url != image)
+        // tüm kontroller geçti: yeni fotoğraflar şimdi depoya yüklenir (sıra korunur, ilki kapak)
+        var uploaded = new List<string>();
+        var urls = new List<string>();
+        try
         {
-            foreach (var old in product.Images.ToList())
+            foreach (var entry in r.Images ?? [])
             {
-                if (storage.IsOwnUrl(old.Url)) replacedFiles.Add(old.Url);
-                product.Images.Remove(old);
+                if (!entry.StartsWith(SaveProductCommand.NewImagePrefix)) { urls.Add(entry.Trim()); continue; }
+                var file = r.NewImages[int.Parse(entry[SaveProductCommand.NewImagePrefix.Length..])];
+                var (content, ext) = await ImageFiles.PrepareAsync(file.Content, ct);
+                var url = await storage.UploadAsync("products", ext, content, ct);
+                uploaded.Add(url);
+                urls.Add(url);
             }
-            product.Images.Add(new ProductImage { Url = image, IsMain = true });
         }
+        catch
+        {
+            await DeleteAllAsync(uploaded, ct);
+            throw;
+        }
+        if (urls.Count == 0) urls.Add(Mappings.DefaultImage);
+
+        // listeden çıkarılan eski görseller kayıttan sonra depodan silinir
+        var replacedFiles = product.Images.Select(i => i.Url).Where(u => !urls.Contains(u) && storage.IsOwnUrl(u)).ToList();
+        foreach (var old in product.Images.ToList()) product.Images.Remove(old);
+        for (var i = 0; i < urls.Count; i++)
+            product.Images.Add(new ProductImage { Url = urls[i], DisplayOrder = i, IsMain = i == 0 });
 
         // renk ve özellikleri baştan yaz
         foreach (var c in product.Colors.ToList()) product.Colors.Remove(c);
@@ -102,11 +127,24 @@ public class SaveProductHandler(
         foreach (var s in r.Specs ?? [])
             product.Specifications.Add(new ProductSpecification { Label = s.Label, Value = s.Value, DisplayOrder = order++ });
 
-        await productWrite.SaveAsync(ct);
+        try
+        {
+            await productWrite.SaveAsync(ct);
+        }
+        catch
+        {
+            // kayıt olmadıysa yeni yüklenen görseller depoda sahipsiz kalmasın
+            await DeleteAllAsync(uploaded, ct);
+            throw;
+        }
 
-        // eski görsel SFTP'den kaldırılır (kayıt başarılı olduktan sonra)
-        foreach (var url in replacedFiles) await storage.DeleteAsync(url, ct);
+        await DeleteAllAsync(replacedFiles, ct);
         return product.ToDto();
+    }
+
+    private async Task DeleteAllAsync(IEnumerable<string> urls, CancellationToken ct)
+    {
+        foreach (var url in urls) await storage.DeleteAsync(url, CancellationToken.None);
     }
 }
 
