@@ -4,8 +4,8 @@ using AldinAldinAPI.Application.DTOs;
 using AldinAldinAPI.Application.Exceptions;
 using AldinAldinAPI.Application.Repositories;
 using AldinAldinAPI.Domain.Constants;
-using AldinAldinAPI.Domain.Entities;
 using AldinAldinAPI.Domain.Entities.Identity;
+using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 

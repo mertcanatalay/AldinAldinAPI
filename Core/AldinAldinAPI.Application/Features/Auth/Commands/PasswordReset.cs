@@ -2,8 +2,8 @@ using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Exceptions;
 using AldinAldinAPI.Domain.Entities.Identity;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 
 namespace AldinAldinAPI.Application.Features.Auth.Commands;
 
