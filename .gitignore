@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Yerel gizli ayarlar (Cloudinary vb.): örnek için appsettings.Local.example.json
+appsettings.Local.json

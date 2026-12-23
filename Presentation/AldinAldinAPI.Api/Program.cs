@@ -13,12 +13,20 @@ using AldinAldinAPI.Infrastructure;
 using AldinAldinAPI.Infrastructure.Services.Token;
 using AldinAldinAPI.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration.Json;
 using Microsoft.IdentityModel.Tokens;
 
 // Uygulama ayağa kalkarken oluşan hatalar da loglansın (asıl ayarlar appsettings "Serilog" bölümünden okunur)
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Gizli bilgiler (Cloudinary vb.) repoya girmeyen appsettings.Local.json'da durur (.gitignore).
+// appsettings.{Ortam}.json'dan sonra, ortam değişkenlerinden önce okunur: canlıda ortam değişkenleri yine öncelikli.
+var localSettings = new JsonConfigurationSource { Path = "appsettings.Local.json", Optional = true, ReloadOnChange = true };
+var envJsonIndex = builder.Configuration.Sources.ToList().FindLastIndex(
+    src => src is JsonConfigurationSource { Path: { } path } && path.StartsWith("appsettings."));
+builder.Configuration.Sources.Insert(envJsonIndex + 1, localSettings);
 
 builder.Host.UseSerilog((context, services, config) => config
     .ReadFrom.Configuration(context.Configuration)
