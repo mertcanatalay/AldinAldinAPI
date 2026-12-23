@@ -1,7 +1,6 @@
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
-using AldinAldinAPI.Application.Features.Reviews;
 using AldinAldinAPI.Application.Mapping;
 using AldinAldinAPI.Application.Repositories;
 using AldinAldinAPI.Domain.Enums;

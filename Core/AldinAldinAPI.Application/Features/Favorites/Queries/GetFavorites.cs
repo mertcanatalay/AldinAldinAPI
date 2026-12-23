@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Favorites;
+namespace AldinAldinAPI.Application.Features.Favorites.Queries;
 
 // Favori ürüne bağlıdır (satıcı teklifine değil): fiyat/stok her okumada öne çıkan tekliften güncel gelir.
 

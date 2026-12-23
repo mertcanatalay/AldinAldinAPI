@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Stores;
+namespace AldinAldinAPI.Application.Features.Stores.Commands;
 
 // ---- PUT /seller/store/logo   (önce POST /files ile yüklenir, dönen url buraya verilir; null = logoyu kaldır)
 public record UpdateMyStoreLogoCommand(string? LogoUrl) : IRequest<SellerStoreDto>;

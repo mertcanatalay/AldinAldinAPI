@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cards;
+namespace AldinAldinAPI.Application.Features.Cards.Commands;
 
 // ---- DELETE /users/me/cards/{id}
 public record DeleteCardCommand(Guid Id) : IRequest;

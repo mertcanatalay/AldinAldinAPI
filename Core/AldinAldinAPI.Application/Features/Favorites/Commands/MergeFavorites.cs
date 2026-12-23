@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Favorites;
+namespace AldinAldinAPI.Application.Features.Favorites.Commands;
 
 // ---- POST /favorites/merge  (girişten önce cihazda tutulan favoriler hesaba aktarılır; güncel favori Id'lerini döner)
 public record MergeFavoritesCommand(List<Guid> ProductIds) : IRequest<List<Guid>>;

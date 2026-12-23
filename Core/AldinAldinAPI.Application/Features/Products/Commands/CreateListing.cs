@@ -10,7 +10,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Commands;
 
 // ---- POST /seller/listings   { productId, sku, price, oldPrice?, stock, status?, freeShipping, shipsToday }
 // Katalogda zaten olan bir ürünü satıcının kendi fiyatı ve stoğuyla satmaya başlaması (yeni ürün açmadan).

@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Seller;
+namespace AldinAldinAPI.Application.Features.Seller.Queries;
 
 // ---- GET /seller/summary  (menü rozetleri ve bildirim zili: tüm listeleri çekmeden)
 public record GetSellerSummaryQuery : IRequest<SellerSummaryDto>;

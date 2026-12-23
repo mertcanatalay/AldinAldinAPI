@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Addresses;
+namespace AldinAldinAPI.Application.Features.Addresses.Queries;
 
 // ---- GET /addresses
 public record GetMyAddressesQuery : IRequest<List<AddressDto>>;

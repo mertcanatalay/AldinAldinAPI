@@ -5,7 +5,7 @@ using AldinAldinAPI.Application.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Notifications;
+namespace AldinAldinAPI.Application.Features.Notifications.Queries;
 
 // ---- GET /seller/notifications  (ve /notifications)
 public record GetMyNotificationsQuery(int Take = 50) : IRequest<List<NotificationDto>>;

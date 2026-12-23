@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cards;
+namespace AldinAldinAPI.Application.Features.Cards.Queries;
 
 // ---- GET /users/me/cards
 public record GetMyCardsQuery : IRequest<List<SavedCardDto>>;

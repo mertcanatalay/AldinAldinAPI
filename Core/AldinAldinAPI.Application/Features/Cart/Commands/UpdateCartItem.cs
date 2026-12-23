@@ -11,7 +11,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cart;
+namespace AldinAldinAPI.Application.Features.Cart.Commands;
 
 // ---- PUT /cart/items    (adet doğrudan ayarlanır, 0 -> siler)
 public record UpdateCartItemCommand(Guid? ListingId, int Quantity, string? Color = null, Guid? ProductId = null) : IRequest<CartDto>;

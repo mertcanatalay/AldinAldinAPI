@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Addresses;
+namespace AldinAldinAPI.Application.Features.Addresses.Commands;
 
 // ---- DELETE /addresses/{id}
 public record DeleteAddressCommand(Guid Id) : IRequest;

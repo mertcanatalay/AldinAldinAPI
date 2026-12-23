@@ -11,7 +11,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cart;
+namespace AldinAldinAPI.Application.Features.Cart.Commands;
 
 // ---- POST /cart/merge   (girişte misafir sepeti; adetler toplanır)
 public record MergeCartCommand(List<CartLine> Items) : IRequest<CartDto>;

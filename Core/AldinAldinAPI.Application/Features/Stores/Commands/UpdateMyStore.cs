@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Stores;
+namespace AldinAldinAPI.Application.Features.Stores.Commands;
 
 // ---- PUT /seller/store
 public record UpdateMyStoreCommand(

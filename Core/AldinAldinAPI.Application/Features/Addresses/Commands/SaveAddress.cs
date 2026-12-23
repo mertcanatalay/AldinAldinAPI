@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Addresses;
+namespace AldinAldinAPI.Application.Features.Addresses.Commands;
 
 // ---- POST /addresses  &  PUT /addresses/{id}
 public record SaveAddressCommand(

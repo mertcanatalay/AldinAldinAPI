@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
-namespace AldinAldinAPI.Application.Features.Users;
+namespace AldinAldinAPI.Application.Features.Users.Queries;
 
 // ---- GET /users/me/notification-preferences
 public record GetNotificationPreferencesQuery : IRequest<NotificationPreferencesDto>;

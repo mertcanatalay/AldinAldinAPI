@@ -3,7 +3,7 @@ using AldinAldinAPI.Application.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Locations;
+namespace AldinAldinAPI.Application.Features.Locations.Queries;
 
 // ---- GET /locations/cities  (plaka sırasıyla 81 il)
 public record GetCitiesQuery : IRequest<List<CityDto>>;

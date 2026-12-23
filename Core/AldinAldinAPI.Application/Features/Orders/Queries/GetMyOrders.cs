@@ -10,7 +10,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Queries;
 
 // ---- GET /orders/me?status=&page=&pageSize=
 // status: sipariş durumu metni ya da "Devam Eden" (Hazırlanıyor + Kargoda). Counts: durum sayıları + "Devam Eden" + "Tümü"

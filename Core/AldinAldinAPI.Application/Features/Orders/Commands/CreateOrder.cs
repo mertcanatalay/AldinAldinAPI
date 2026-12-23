@@ -11,7 +11,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Commands;
 
 // ---- POST /orders   { addressId, shipping: 'standard'|'sameDay', items: [{ listingId, quantity, color? }] }
 // Kalem satıcı teklifine bağlıdır; yalnızca productId gelirse (eski istemci) ürünün öne çıkan teklifi kullanılır.

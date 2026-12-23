@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Stores;
+namespace AldinAldinAPI.Application.Features.Stores.Queries;
 
 // ---- GET /stores/{id}
 public record GetStoreByIdQuery(Guid Id) : IRequest<StoreDto>;

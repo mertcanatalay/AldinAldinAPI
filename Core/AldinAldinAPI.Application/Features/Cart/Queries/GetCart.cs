@@ -11,7 +11,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cart;
+namespace AldinAldinAPI.Application.Features.Cart.Queries;
 
 // ---- GET /cart
 public record GetCartQuery : IRequest<CartDto>;

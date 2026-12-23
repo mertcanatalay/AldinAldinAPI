@@ -11,7 +11,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cart;
+namespace AldinAldinAPI.Application.Features.Cart.Commands;
 
 // ---- DELETE /cart/items/{listingId}?color=
 public record RemoveCartItemCommand(Guid ListingId, string? Color = null) : IRequest<CartDto>;

@@ -11,7 +11,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Commands;
 
 // ---- PATCH /seller/orders/{orderNo}   { status, cargoCompany?, trackingNo? }
 public record UpdateOrderStatusCommand(string Status, string? CargoCompany = null, string? TrackingNo = null) : IRequest

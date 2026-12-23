@@ -8,7 +8,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /products/facets?category=&subCategory=&search=
 // Filtre panelindeki seçenekler ve sayıları: kategoriler (aramaya göre), alt kategoriler (seçili ana kategori), markalar

@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /seller/products/{id}  (ürün düzenleme formu: satıcının kendi teklifiyle)
 public record GetSellerProductQuery(Guid Id) : IRequest<ProductDto>;

@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Favorites;
+namespace AldinAldinAPI.Application.Features.Favorites.Queries;
 
 // ---- GET /favorites/ids  (ürün kartlarındaki kalp: tüm favori ürün Id'leri, hafif)
 public record GetFavoriteIdsQuery : IRequest<List<Guid>>;

@@ -6,7 +6,7 @@ using AldinAldinAPI.Application.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Catalog;
+namespace AldinAldinAPI.Application.Features.Catalog.Queries;
 
 // ---- GET /seller/categories : satıcının mağaza türüne göre ürün ekleyebileceği kategori ağacı
 public record GetSellerCategoriesQuery : IRequest<List<CategoryTreeDto>>;

@@ -8,7 +8,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /stores/{id}/products?search=&category=&sort=&page=&pageSize=
 // Mağaza sayfası: kartlarda ve fiyat sıralamasında o mağazanın kendi teklifi kullanılır. Counts: kategori sayıları

@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Reviews;
+namespace AldinAldinAPI.Application.Features.Reviews.Commands;
 
 // ---- POST /seller/reviews/{id}/reply
 public record ReplyReviewCommand(string Reply) : IRequest

@@ -10,7 +10,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Commands;
 
 // ---- DELETE /products/{id}  (satıcı bu ürünü satmayı bırakır: teklifi silinir, soft delete)
 // Katalog ürünü başka satıcılar satmaya devam ediyorsa kalır; katalog sahipliği en eski teklif sahibine geçer.

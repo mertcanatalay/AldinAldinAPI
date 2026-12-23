@@ -5,7 +5,7 @@ using AldinAldinAPI.Application.Exceptions;
 using FluentValidation;
 using MediatR;
 
-namespace AldinAldinAPI.Application.Features.Files;
+namespace AldinAldinAPI.Application.Features.Files.Commands;
 
 public record UploadResult(string Url);
 

@@ -5,7 +5,7 @@ using AldinAldinAPI.Application.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Notifications;
+namespace AldinAldinAPI.Application.Features.Notifications.Commands;
 
 // ---- POST /seller/notifications/read-all
 public record MarkAllNotificationsReadCommand : IRequest;

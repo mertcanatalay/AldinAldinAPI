@@ -6,7 +6,7 @@ using AldinAldinAPI.Application.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Catalog;
+namespace AldinAldinAPI.Application.Features.Catalog.Queries;
 
 // ---- GET /categories
 public record GetCategoriesQuery : IRequest<List<CategoryDto>>;

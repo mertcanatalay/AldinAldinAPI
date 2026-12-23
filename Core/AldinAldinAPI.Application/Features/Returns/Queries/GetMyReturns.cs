@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Returns;
+namespace AldinAldinAPI.Application.Features.Returns.Queries;
 
 // ---- GET /returns/me?orderNo=&page=&pageSize=   (orderNo: yalnızca o siparişin talepleri — sipariş detayı)
 public record GetMyReturnsQuery(string? OrderNo = null, int Page = 1, int PageSize = 10) : IRequest<PagedResult<ReturnRequestDto>>;

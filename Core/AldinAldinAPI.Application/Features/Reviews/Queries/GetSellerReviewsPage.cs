@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Reviews;
+namespace AldinAldinAPI.Application.Features.Reviews.Queries;
 
 // ---- GET /seller/reviews?filter=(Yanıt Bekleyen|Düşük Puanlı)&page=&pageSize=
 public record GetSellerReviewsPageQuery(string? Filter, int Page = 1, int PageSize = SellerPaging.DefaultPageSize)

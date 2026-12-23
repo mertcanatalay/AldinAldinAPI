@@ -1,7 +1,6 @@
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
-using AldinAldinAPI.Application.Features.Reviews;
 using AldinAldinAPI.Application.Features.Seller;
 using AldinAldinAPI.Application.Mapping;
 using AldinAldinAPI.Application.Repositories;
@@ -9,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Queries;
 
 // ---- GET /seller/orders?status=&search=&page=&pageSize=   (durum: satıcının kendi paketinin durumu)
 public record GetSellerOrdersPageQuery(string? Status, string? Search, int Page = 1, int PageSize = SellerPaging.DefaultPageSize)

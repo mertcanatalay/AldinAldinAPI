@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Favorites;
+namespace AldinAldinAPI.Application.Features.Favorites.Commands;
 
 // ---- POST /favorites/{productId}
 public record AddFavoriteCommand(Guid ProductId) : IRequest;

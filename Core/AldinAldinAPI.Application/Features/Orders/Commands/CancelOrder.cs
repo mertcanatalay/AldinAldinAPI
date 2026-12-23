@@ -11,7 +11,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Commands;
 
 // ---- POST /orders/{orderNo}/cancel  (müşteri, sadece 'Hazırlanıyor' durumunda)
 public record CancelOrderCommand(string OrderNo) : IRequest;

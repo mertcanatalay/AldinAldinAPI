@@ -1,5 +1,6 @@
 using AldinAldinAPI.Application.Abstractions.Storage;
 using AldinAldinAPI.Application.Common;
+using AldinAldinAPI.Application.Features.Products.Commands;
 using FluentValidation;
 
 namespace AldinAldinAPI.Application.Features.Products;

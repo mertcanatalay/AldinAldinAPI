@@ -10,7 +10,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
-namespace AldinAldinAPI.Application.Features.Orders;
+namespace AldinAldinAPI.Application.Features.Orders.Queries;
 
 // ---- GET /orders/{orderNo}  (siparişin sahibi ya da içinde ürünü olan satıcı görebilir)
 public record GetOrderByNoQuery(string OrderNo) : IRequest<OrderDto>;

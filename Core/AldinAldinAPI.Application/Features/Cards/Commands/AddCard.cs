@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cards;
+namespace AldinAldinAPI.Application.Features.Cards.Commands;
 
 // ---- POST /users/me/cards
 // UYARI: Kart numarası ve CVC hiçbir yerde saklanmaz, loglanmaz. Canlıda kart bilgisi doğrudan ödeme

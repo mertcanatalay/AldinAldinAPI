@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Reviews;
+namespace AldinAldinAPI.Application.Features.Reviews.Queries;
 
 // ---- GET /products/{id}/reviews?rating=&page=&pageSize=
 // Counts: yıldız dağılımı ("5".."1") + "Tümü"; Average: tüm yorumların ortalaması (rating filtresinden bağımsız)

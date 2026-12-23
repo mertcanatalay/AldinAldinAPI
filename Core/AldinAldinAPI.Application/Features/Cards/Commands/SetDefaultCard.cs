@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Cards;
+namespace AldinAldinAPI.Application.Features.Cards.Commands;
 
 // ---- PATCH /users/me/cards/{id}  { isDefault: true }
 public record SetDefaultCardCommand(Guid Id) : IRequest;

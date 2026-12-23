@@ -5,7 +5,7 @@ using AldinAldinAPI.Application.Exceptions;
 using FluentValidation;
 using MediatR;
 
-namespace AldinAldinAPI.Application.Features.Files;
+namespace AldinAldinAPI.Application.Features.Files.Queries;
 
 // ---- GET /files/{**path}
 public record GetFileQuery(string Path) : IRequest<FileResult>;

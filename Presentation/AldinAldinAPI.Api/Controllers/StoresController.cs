@@ -1,5 +1,7 @@
 using AldinAldinAPI.Application.DTOs;
+using AldinAldinAPI.Application.Features.Products.Queries;
 using AldinAldinAPI.Application.Features.Products;
+using AldinAldinAPI.Application.Features.Stores.Queries;
 using AldinAldinAPI.Application.Features.Stores;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;

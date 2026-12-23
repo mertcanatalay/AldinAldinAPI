@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Reviews;
+namespace AldinAldinAPI.Application.Features.Reviews.Commands;
 
 // ---- POST /products/{id}/reviews  (sadece ürünü teslim almış alıcı, ürün başına 1 yorum)
 public record CreateReviewCommand(int Rating, string Comment) : IRequest<ReviewDto>

@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
-namespace AldinAldinAPI.Application.Features.Users;
+namespace AldinAldinAPI.Application.Features.Users.Commands;
 
 // ---- PUT /users/me  (e-posta değişikliği ayrı, doğrulamalı bir akış olmalı; burada değiştirilmez)
 public record UpdateMeCommand(string? FirstName, string? LastName, string? Phone) : IRequest<UserDto>;

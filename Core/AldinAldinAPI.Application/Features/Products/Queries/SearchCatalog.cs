@@ -8,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /seller/catalog?q=   (Ürün Ekle: önce katalogda ara; ürün varsa yeni ürün açmak yerine teklif ver)
 // Barkod tam eşleşmesi önce gelir; ad / marka içinde arama yapılır. Satıcının zaten sattıkları işaretlenir.

@@ -8,7 +8,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /products?page=&pageSize=&sort=&category=&subCategory=&search=&brands=&minPrice=&maxPrice=&minRating=&freeShipping=&shipsToday=&inStock=
 public record GetCatalogQuery(CatalogFilter Filter, string? Sort, int Page = 1, int PageSize = CatalogPaging.DefaultPageSize)

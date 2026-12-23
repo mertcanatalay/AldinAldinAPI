@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Favorites;
+namespace AldinAldinAPI.Application.Features.Favorites.Commands;
 
 // ---- DELETE /favorites/{productId}  (zaten favoride değilse sessizce geçer)
 public record RemoveFavoriteCommand(Guid ProductId) : IRequest;

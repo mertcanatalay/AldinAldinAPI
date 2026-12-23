@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Returns;
+namespace AldinAldinAPI.Application.Features.Returns.Commands;
 
 // ---- POST /returns   { orderNo, productId, listingId?, reason, note? }
 // listingId: aynı ürün siparişte birden fazla satıcıdan alındıysa hangi kalem olduğunu belirtir

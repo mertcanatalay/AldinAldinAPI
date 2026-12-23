@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Returns;
+namespace AldinAldinAPI.Application.Features.Returns.Commands;
 
 // ---- PATCH /seller/returns/{id}   { status, sellerNote? }
 public record UpdateReturnStatusCommand(string Status, string? SellerNote = null) : IRequest

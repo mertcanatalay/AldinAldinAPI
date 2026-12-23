@@ -9,7 +9,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Reviews;
+namespace AldinAldinAPI.Application.Features.Reviews.Queries;
 
 // ---- GET /products/{id}/reviews/eligibility  (alıcı bu ürüne yorum yazabilir mi; yazamıyorsa neden)
 public record ReviewEligibilityDto(bool CanReview, string? Reason);

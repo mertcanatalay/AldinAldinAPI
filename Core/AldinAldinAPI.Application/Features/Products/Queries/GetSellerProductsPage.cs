@@ -1,7 +1,6 @@
 using AldinAldinAPI.Application.Abstractions.Services;
 using AldinAldinAPI.Application.Common;
 using AldinAldinAPI.Application.DTOs;
-using AldinAldinAPI.Application.Features.Reviews;
 using AldinAldinAPI.Application.Features.Seller;
 using AldinAldinAPI.Application.Mapping;
 using AldinAldinAPI.Application.Repositories;
@@ -9,7 +8,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Queries;
 
 // ---- GET /seller/products?category=&search=&sort=(stock)&page=&pageSize=   (satıcının teklifleri; taslak/arşiv dahil)
 public record GetSellerProductsPageQuery(string? Category, string? Search, string? Sort, int Page = 1, int PageSize = SellerPaging.DefaultPageSize)

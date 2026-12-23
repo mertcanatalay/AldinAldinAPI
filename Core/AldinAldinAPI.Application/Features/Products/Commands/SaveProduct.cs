@@ -10,7 +10,7 @@ using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace AldinAldinAPI.Application.Features.Products;
+namespace AldinAldinAPI.Application.Features.Products.Commands;
 
 /// Ürünle birlikte gelen yeni fotoğraf (multipart dosyası)
 public record NewProductImage(Stream Content, long Length);

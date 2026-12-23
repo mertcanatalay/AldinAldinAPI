@@ -4,7 +4,7 @@ using AldinAldinAPI.Application.Repositories;
 using AldinAldinAPI.Domain.Entities;
 using MediatR;
 
-namespace AldinAldinAPI.Application.Features.Support;
+namespace AldinAldinAPI.Application.Features.Support.Commands;
 
 // ---- POST /support/messages   (UI ContactPage: name, email, topic, orderNo, message) — girişsiz de kullanılabilir
 public record CreateSupportMessageCommand(string Name, string Email, string Topic, string Message, string? OrderNo) : IRequest;
