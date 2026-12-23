@@ -11,16 +11,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AldinAldinAPI.Application.Features.Returns;
 
-// ---- GET /returns/me
-public record GetMyReturnsQuery : IRequest<List<ReturnRequestDto>>;
+// ---- GET /returns/me?orderNo=&page=&pageSize=   (orderNo: yalnızca o siparişin talepleri — sipariş detayı)
+public record GetMyReturnsQuery(string? OrderNo = null, int Page = 1, int PageSize = 10) : IRequest<PagedResult<ReturnRequestDto>>;
 
 public class GetMyReturnsHandler(IReturnRequestReadRepository read, ICurrentUserService current)
-    : IRequestHandler<GetMyReturnsQuery, List<ReturnRequestDto>>
+    : IRequestHandler<GetMyReturnsQuery, PagedResult<ReturnRequestDto>>
 {
-    public async Task<List<ReturnRequestDto>> Handle(GetMyReturnsQuery r, CancellationToken ct) =>
-        (await read.GetWhere(x => x.UserId == current.RequiredUserId, false).WithDetails()
-            .OrderByDescending(x => x.CreatedAt).ToListAsync(ct))
-        .Select(x => x.ToDto()).ToList();
+    public async Task<PagedResult<ReturnRequestDto>> Handle(GetMyReturnsQuery r, CancellationToken ct)
+    {
+        var page = Math.Max(1, r.Page);
+        var size = Math.Clamp(r.PageSize, 1, 50);
+        var q = read.GetWhere(x => x.UserId == current.RequiredUserId, false);
+        if (!string.IsNullOrWhiteSpace(r.OrderNo)) q = q.Where(x => x.OrderItem.Order.OrderNo == r.OrderNo.Trim());
+
+        var total = await q.CountAsync(ct);
+        var list = await q.WithDetails().OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Skip((page - 1) * size).Take(size).ToListAsync(ct);
+        return new PagedResult<ReturnRequestDto>(list.Select(x => x.ToDto()).ToList(), total, page, size);
+    }
 }
 
 // ---- POST /returns   { orderNo, productId, listingId?, reason, note? }
@@ -64,21 +72,6 @@ public class CreateReturnHandler(
         await write.SaveAsync(ct);
 
         return (await read.GetWhere(x => x.Id == request.Id, false).WithDetails().FirstAsync(ct)).ToDto();
-    }
-}
-
-// ---- GET /seller/returns
-public record GetSellerReturnsQuery : IRequest<List<ReturnRequestDto>>;
-
-public class GetSellerReturnsHandler(IReturnRequestReadRepository read, IStoreReadRepository storeRead, ICurrentUserService current)
-    : IRequestHandler<GetSellerReturnsQuery, List<ReturnRequestDto>>
-{
-    public async Task<List<ReturnRequestDto>> Handle(GetSellerReturnsQuery r, CancellationToken ct)
-    {
-        var store = await storeRead.GetByOwnerAsync(current.RequiredUserId, ct: ct);
-        return (await read.GetWhere(x => x.OrderItem.StoreId == store.Id, false).WithDetails()
-                .OrderByDescending(x => x.CreatedAt).ToListAsync(ct))
-            .Select(x => x.ToDto()).ToList();
     }
 }
 

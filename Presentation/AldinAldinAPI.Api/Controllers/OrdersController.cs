@@ -12,8 +12,10 @@ namespace AldinAldinAPI.Api.Controllers;
 [Route("api/orders")]
 public class OrdersController(IMediator mediator) : ControllerBase
 {
+    /// Sayfalı; status: durum metni ya da "Devam Eden". counts: durum sayıları
     [HttpGet("me")]
-    public Task<List<OrderDto>> GetMine() => mediator.Send(new GetMyOrdersQuery());
+    public Task<PagedResult<OrderDto>> GetMine([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
+        mediator.Send(new GetMyOrdersQuery(status, page, pageSize));
 
     [HttpGet("{orderNo}")]
     public Task<OrderDto> GetByNo(string orderNo) => mediator.Send(new GetOrderByNoQuery(orderNo));

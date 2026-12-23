@@ -15,15 +15,32 @@ namespace AldinAldinAPI.Api.Controllers;
 [Route("api/products")]
 public class ProductsController(IMediator mediator) : ControllerBase
 {
+    /// Sayfalı katalog. brands birden fazla verilebilir: ?brands=Apple&brands=Sony
     [HttpGet]
-    public Task<List<ProductDto>> GetAll([FromQuery] string? category, [FromQuery] string? search) =>
-        mediator.Send(new GetProductsQuery(category, search));
+    public Task<PagedResult<ProductDto>> GetAll(
+        [FromQuery] string? category, [FromQuery] string? subCategory, [FromQuery] string? search,
+        [FromQuery] List<string>? brands, [FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice, [FromQuery] decimal? minRating,
+        [FromQuery] bool freeShipping = false, [FromQuery] bool shipsToday = false, [FromQuery] bool inStock = false,
+        [FromQuery] string? sort = null, [FromQuery] int page = 1, [FromQuery] int pageSize = CatalogPaging.DefaultPageSize) =>
+        mediator.Send(new GetCatalogQuery(new CatalogFilter
+        {
+            Category = category, SubCategory = subCategory, Search = search, Brands = brands,
+            MinPrice = minPrice, MaxPrice = maxPrice, MinRating = minRating,
+            FreeShipping = freeShipping, ShipsToday = shipsToday, InStock = inStock,
+        }, sort, page, pageSize));
+
+    /// Filtre paneli seçenekleri ve sayıları
+    [HttpGet("facets")]
+    public Task<CatalogFacetsDto> GetFacets([FromQuery] string? category, [FromQuery] string? subCategory, [FromQuery] string? search) =>
+        mediator.Send(new GetCatalogFacetsQuery(category, subCategory, search));
 
     [HttpGet("{id:guid}")]
     public Task<ProductDto> GetById(Guid id) => mediator.Send(new GetProductByIdQuery(id));
 
+    /// Sayfalı (en yeni önce). rating: yalnızca o yıldız; counts: yıldız dağılımı; average: ortalama
     [HttpGet("{id:guid}/reviews")]
-    public Task<List<ReviewDto>> GetReviews(Guid id) => mediator.Send(new GetProductReviewsQuery(id));
+    public Task<PagedResult<ReviewDto>> GetReviews(Guid id, [FromQuery] int? rating, [FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
+        mediator.Send(new GetProductReviewsQuery(id, rating, page, pageSize));
 
     [Authorize(Roles = Roles.Buyer)]
     [HttpGet("{id:guid}/reviews/eligibility")]

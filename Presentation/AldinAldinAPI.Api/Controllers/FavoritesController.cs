@@ -14,7 +14,12 @@ namespace AldinAldinAPI.Api.Controllers;
 public class FavoritesController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
-    public async Task<List<ProductDto>> Get(CancellationToken ct) => await mediator.Send(new GetFavoritesQuery(), ct);
+    public async Task<PagedResult<ProductDto>> Get([FromQuery] int page = 1, [FromQuery] int pageSize = 24, CancellationToken ct = default) =>
+        await mediator.Send(new GetFavoritesQuery(page, pageSize), ct);
+
+    /// Ürün kartlarındaki kalp ikonu için tüm favori ürün Id'leri
+    [HttpGet("ids")]
+    public async Task<List<Guid>> Ids(CancellationToken ct) => await mediator.Send(new GetFavoriteIdsQuery(), ct);
 
     [HttpPost("{productId:guid}")]
     public async Task<IActionResult> Add(Guid productId, CancellationToken ct)
@@ -31,5 +36,5 @@ public class FavoritesController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost("merge")]
-    public async Task<List<ProductDto>> Merge(MergeFavoritesCommand command, CancellationToken ct) => await mediator.Send(command, ct);
+    public async Task<List<Guid>> Merge(MergeFavoritesCommand command, CancellationToken ct) => await mediator.Send(command, ct);
 }

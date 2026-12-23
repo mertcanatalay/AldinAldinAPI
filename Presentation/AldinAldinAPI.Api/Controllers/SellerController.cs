@@ -5,6 +5,7 @@ using AldinAldinAPI.Application.Features.Orders;
 using AldinAldinAPI.Application.Features.Products;
 using AldinAldinAPI.Application.Features.Returns;
 using AldinAldinAPI.Application.Features.Reviews;
+using AldinAldinAPI.Application.Features.Seller;
 using AldinAldinAPI.Application.Features.Stores;
 using AldinAldinAPI.Domain.Constants;
 using MediatR;
@@ -34,8 +35,15 @@ public class SellerController(IMediator mediator) : ControllerBase
     [HttpGet("categories")]
     public async Task<IActionResult> Categories(CancellationToken ct) => Ok(await mediator.Send(new GetSellerCategoriesQuery(), ct));
 
+    /// Menü rozetleri ve bildirim zili: bekleyen sipariş / iade, yanıtsız yorum, okunmamış bildirim sayıları
+    [HttpGet("summary")]
+    public Task<SellerSummaryDto> Summary() => mediator.Send(new GetSellerSummaryQuery());
+
+    /// Sayfalı; sort=stock: en az stoklu önce. counts: kategori sayıları
     [HttpGet("products")]
-    public Task<List<ProductDto>> Products() => mediator.Send(new GetSellerProductsQuery());
+    public Task<PagedResult<ProductDto>> Products([FromQuery] string? category, [FromQuery] string? search, [FromQuery] string? sort,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = SellerPaging.DefaultPageSize) =>
+        mediator.Send(new GetSellerProductsPageQuery(category, search, sort, page, pageSize));
 
     /// Ürün düzenleme formu: ürün + satıcının kendi teklifi (canEditCatalog: katalog bilgilerini düzenleyebilir mi)
     [HttpGet("products/{id:guid}")]
@@ -50,8 +58,11 @@ public class SellerController(IMediator mediator) : ControllerBase
     public Task<ProductDto> CreateListing(CreateListingCommand command) => mediator.Send(command);
 
     // ---- siparişler
+    /// Sayfalı; status: satıcının paket durumu. counts: durum sayıları
     [HttpGet("orders")]
-    public Task<List<OrderDto>> Orders() => mediator.Send(new GetSellerOrdersQuery());
+    public Task<PagedResult<OrderDto>> Orders([FromQuery] string? status, [FromQuery] string? search,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = SellerPaging.DefaultPageSize) =>
+        mediator.Send(new GetSellerOrdersPageQuery(status, search, page, pageSize));
 
     // siparişte satıcının ürünü yoksa 404 döner; yanıtta sadece satıcının kalemleri bulunur
     [HttpGet("orders/{orderNo}")]
@@ -66,7 +77,9 @@ public class SellerController(IMediator mediator) : ControllerBase
 
     // ---- iadeler
     [HttpGet("returns")]
-    public Task<List<ReturnRequestDto>> Returns() => mediator.Send(new GetSellerReturnsQuery());
+    public Task<PagedResult<ReturnRequestDto>> Returns([FromQuery] string? status, [FromQuery] string? search,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = SellerPaging.DefaultPageSize) =>
+        mediator.Send(new GetSellerReturnsPageQuery(status, search, page, pageSize));
 
     [HttpPatch("returns/{id:guid}")]
     public async Task<IActionResult> UpdateReturnStatus(Guid id, UpdateReturnStatusCommand command)
@@ -76,8 +89,11 @@ public class SellerController(IMediator mediator) : ControllerBase
     }
 
     // ---- yorumlar
+    /// filter: Yanıt Bekleyen | Düşük Puanlı. average: tüm yorumların ortalaması
     [HttpGet("reviews")]
-    public Task<List<ProductReviewDto>> Reviews() => mediator.Send(new GetSellerReviewsQuery());
+    public Task<PagedResult<ProductReviewDto>> Reviews([FromQuery] string? filter,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = SellerPaging.DefaultPageSize) =>
+        mediator.Send(new GetSellerReviewsPageQuery(filter, page, pageSize));
 
     [HttpPost("reviews/{id:guid}/reply")]
     public async Task<IActionResult> Reply(Guid id, ReplyReviewCommand command)
@@ -88,7 +104,9 @@ public class SellerController(IMediator mediator) : ControllerBase
 
     // ---- bildirimler
     [HttpGet("notifications")]
-    public Task<List<NotificationDto>> Notifications() => mediator.Send(new GetMyNotificationsQuery());
+    public Task<PagedResult<NotificationDto>> Notifications([FromQuery] bool unread = false,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = SellerPaging.DefaultPageSize) =>
+        mediator.Send(new GetSellerNotificationsPageQuery(unread, page, pageSize));
 
     [HttpPost("notifications/read-all")]
     public async Task<IActionResult> ReadAll()

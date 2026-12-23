@@ -5,6 +5,7 @@ using AldinAldinAPI.Application.Exceptions;
 using AldinAldinAPI.Application.Mapping;
 using AldinAldinAPI.Application.Repositories;
 using AldinAldinAPI.Domain.Entities;
+using AldinAldinAPI.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,14 +13,35 @@ namespace AldinAldinAPI.Application.Features.Favorites;
 
 // Favori ürüne bağlıdır (satıcı teklifine değil): fiyat/stok her okumada öne çıkan tekliften güncel gelir.
 
-// ---- GET /favorites  (en son eklenen önce; satıştan kalkmış/silinmiş ürünler listelenmez)
-public record GetFavoritesQuery : IRequest<List<ProductDto>>;
+// ---- GET /favorites?page=&pageSize=  (en son eklenen önce; satıştan kalkmış/silinmiş ürünler listelenmez)
+public record GetFavoritesQuery(int Page = 1, int PageSize = 24) : IRequest<PagedResult<ProductDto>>;
 
 public class GetFavoritesHandler(IFavoriteReadRepository favRead, IProductReadRepository productRead, ICurrentUserService current)
-    : IRequestHandler<GetFavoritesQuery, List<ProductDto>>
+    : IRequestHandler<GetFavoritesQuery, PagedResult<ProductDto>>
 {
-    public Task<List<ProductDto>> Handle(GetFavoritesQuery r, CancellationToken ct) =>
-        FavoriteList.LoadAsync(favRead, productRead, current.RequiredUserId, ct);
+    public async Task<PagedResult<ProductDto>> Handle(GetFavoritesQuery r, CancellationToken ct)
+    {
+        var page = Math.Max(1, r.Page);
+        var size = Math.Clamp(r.PageSize, 1, 60);
+        var userId = current.RequiredUserId;
+        var q = favRead.GetWhere(f => f.UserId == userId && f.Product.Listings.Any(l => l.Status == ProductStatus.Published), false);
+
+        var total = await q.CountAsync(ct);
+        var ids = await q.OrderByDescending(f => f.CreatedAt).ThenBy(f => f.Id).Skip((page - 1) * size).Take(size)
+            .Select(f => f.ProductId).ToListAsync(ct);
+        var products = ids.Count == 0 ? [] : await productRead.GetWhere(p => ids.Contains(p.Id), false).WithDetails().ToListAsync(ct);
+        var byId = products.ToDictionary(p => p.Id);
+        return new PagedResult<ProductDto>(ids.Where(byId.ContainsKey).Select(id => byId[id].ToDto()).ToList(), total, page, size);
+    }
+}
+
+// ---- GET /favorites/ids  (ürün kartlarındaki kalp: tüm favori ürün Id'leri, hafif)
+public record GetFavoriteIdsQuery : IRequest<List<Guid>>;
+
+public class GetFavoriteIdsHandler(IFavoriteReadRepository favRead, ICurrentUserService current) : IRequestHandler<GetFavoriteIdsQuery, List<Guid>>
+{
+    public Task<List<Guid>> Handle(GetFavoriteIdsQuery r, CancellationToken ct) =>
+        FavoriteList.IdsAsync(favRead, current.RequiredUserId, ct);
 }
 
 // ---- POST /favorites/{productId}
@@ -53,14 +75,14 @@ public class RemoveFavoriteHandler(IFavoriteReadRepository favRead, IFavoriteWri
     }
 }
 
-// ---- POST /favorites/merge  (girişten önce cihazda tutulan favoriler hesaba aktarılır; güncel listeyi döner)
-public record MergeFavoritesCommand(List<Guid> ProductIds) : IRequest<List<ProductDto>>;
+// ---- POST /favorites/merge  (girişten önce cihazda tutulan favoriler hesaba aktarılır; güncel favori Id'lerini döner)
+public record MergeFavoritesCommand(List<Guid> ProductIds) : IRequest<List<Guid>>;
 
 public class MergeFavoritesHandler(
     IFavoriteReadRepository favRead, IFavoriteWriteRepository favWrite, IProductReadRepository productRead, ICurrentUserService current)
-    : IRequestHandler<MergeFavoritesCommand, List<ProductDto>>
+    : IRequestHandler<MergeFavoritesCommand, List<Guid>>
 {
-    public async Task<List<ProductDto>> Handle(MergeFavoritesCommand r, CancellationToken ct)
+    public async Task<List<Guid>> Handle(MergeFavoritesCommand r, CancellationToken ct)
     {
         var userId = current.RequiredUserId;
         var wanted = r.ProductIds.Distinct().ToList();
@@ -71,24 +93,16 @@ public class MergeFavoritesHandler(
             await FavoriteList.AddAsync(favRead, favWrite, userId, existing, ct);
             await favWrite.SaveAsync(ct);
         }
-        return await FavoriteList.LoadAsync(favRead, productRead, userId, ct);
+        return await FavoriteList.IdsAsync(favRead, userId, ct);
     }
 }
 
 internal static class FavoriteList
 {
-    public static async Task<List<ProductDto>> LoadAsync(
-        IFavoriteReadRepository favRead, IProductReadRepository productRead, Guid userId, CancellationToken ct)
-    {
-        var favs = await favRead.GetWhere(f => f.UserId == userId, false)
+    /// Kalp ikonları için: satışta olan favori ürünlerin Id'leri (en son eklenen önce)
+    public static Task<List<Guid>> IdsAsync(IFavoriteReadRepository favRead, Guid userId, CancellationToken ct) =>
+        favRead.GetWhere(f => f.UserId == userId && f.Product.Listings.Any(l => l.Status == ProductStatus.Published), false)
             .OrderByDescending(f => f.CreatedAt).Select(f => f.ProductId).ToListAsync(ct);
-        if (favs.Count == 0) return [];
-
-        var products = await productRead.GetWhere(p => favs.Contains(p.Id), false)
-            .Where(Offers.HasPublishedOffer).WithDetails().ToListAsync(ct);
-        var byId = products.ToDictionary(p => p.Id);
-        return favs.Where(byId.ContainsKey).Select(id => byId[id].ToDto()).ToList();
-    }
 
     /// (UserId, ProductId) benzersiz ve kayıtlar soft-delete edildiği için: daha önce kaldırılmış favori yeniden canlandırılır.
     public static async Task AddAsync(

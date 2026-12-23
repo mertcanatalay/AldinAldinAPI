@@ -12,8 +12,10 @@ namespace AldinAldinAPI.Api.Controllers;
 [Route("api/returns")]
 public class ReturnsController(IMediator mediator) : ControllerBase
 {
+    /// Sayfalı; orderNo: yalnızca o siparişin talepleri
     [HttpGet("me")]
-    public Task<List<ReturnRequestDto>> GetMine() => mediator.Send(new GetMyReturnsQuery());
+    public Task<PagedResult<ReturnRequestDto>> GetMine([FromQuery] string? orderNo, [FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
+        mediator.Send(new GetMyReturnsQuery(orderNo, page, pageSize));
 
     [HttpPost]
     public Task<ReturnRequestDto> Create(CreateReturnCommand command) => mediator.Send(command);

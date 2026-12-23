@@ -98,3 +98,17 @@ public record WeeklyRevenueDto(string Day, decimal Value);
 public record DashboardDto(
     decimal MonthlyRevenue, decimal RevenueChange, int ActiveOrders, int PreparingOrders, int CatalogCount,
     int CriticalStockCount, decimal AverageBasket, decimal BasketChange, List<WeeklyRevenueDto> WeeklyRevenue);
+
+/// Sayfalı liste: Items = istenen sayfa, Total = filtreye uyan toplam kayıt.
+/// Counts: (satıcı listeleri) sekme sayıları, "Tümü" dahil. Average: (yorumlar) ortalama puan.
+public record PagedResult<T>(List<T> Items, int Total, int Page, int PageSize,
+    Dictionary<string, int>? Counts = null, decimal? Average = null);
+
+/// Satıcı menü rozetleri ve bildirim zili
+public record SellerSummaryDto(int PendingOrders, int PendingReturns, int UnansweredReviews, int UnreadNotifications);
+
+/// Katalog filtre paneli: seçenek + o seçenekteki ürün sayısı
+public record FacetCountDto(string Name, int Count);
+
+/// Total: kategori/alt kategori/arama kapsamındaki ürün sayısı (diğer filtreler hariç)
+public record CatalogFacetsDto(int Total, List<FacetCountDto> Categories, List<FacetCountDto> SubCategories, List<FacetCountDto> Brands);
